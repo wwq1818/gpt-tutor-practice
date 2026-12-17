@@ -75,6 +75,29 @@ input,textarea{width:100%;border:1px solid #b2c9cb;background:#fafcfc;border-rad
 #why{margin:10px 0 15px}
 #example{border-left:3px solid #68b29e;padding:2px 0 2px 15px;margin:14px 0}
 #example b{color:var(--accent);font-size:14px}
+#codeLesson{margin:18px 0 20px;line-height:1.65}
+#codeLesson h3{font-size:16px;color:var(--accent);margin:0 0 7px}
+#codeLesson code,#codeLesson pre{font:14px/1.65 Consolas,"SFMono-Regular","Liberation Mono",monospace}
+#functions{margin:0 0 15px}
+#functions div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:5px 0}
+#functions code{display:inline-block;max-width:100%;font-weight:600;color:#085f51;background:#e6f3ee;padding:1px 6px;border-radius:5px}
+#functions span{flex:1 1 230px;font-size:15px}
+.snippet{border:1px solid #cddfdf;border-radius:12px;overflow:hidden}
+.snippet .row{font-size:13px;padding:8px 14px;background:#173e50;color:#d8f1f3;gap:4px 12px}
+#copyCode{border:1px solid #76abae;color:white;padding:4px 10px;border-radius:7px;font-weight:600}
+#copyCode:hover{background:#2b5967}
+#codeLesson pre{margin:0;max-width:100%;padding:14px 16px;overflow:auto;white-space:pre;tab-size:4;line-height:1.65}
+#codeLesson pre:focus-visible{outline-offset:-3px}
+#codeBlock{background:#102f40;color:#f1f9ff}
+#codeBlock .comment{color:#9fd4c8}
+#codeBlock .str{color:#ffda99}
+#codeBlock .kw{color:#93dcff}
+.snippet .result{background:#f1f8f6;padding:10px 16px 12px}
+.result b{font-size:13px;color:var(--accent)}
+#codeLesson #codeOutput{padding:3px 0;color:#0d4e44;font-weight:600}
+#codeLesson #codeNote{margin:10px 0 0;font-size:15px}
+#codeLesson #copyStatus{font-size:14px;color:var(--accent)}
+#copyStatus:empty{display:none}
 #proof{font-size:15px;margin:12px 0}
 #proof p{color:#365666}
 #transfer{background:#eff6f5;border-radius:12px;padding:13px 17px;margin-top:16px}
@@ -121,6 +144,9 @@ article{border-radius:16px;padding:18px 16px}
 .choice{padding:12px;gap:10px}
 #question{margin:16px 0}
 #feedback{padding:12px 14px}
+#codeLesson pre,#codeLesson code{font-size:13px}
+#codeLesson pre{padding:12px}
+#functions div{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start}
 #help{font-size:13px}
 }
 </style>
@@ -152,6 +178,17 @@ article{border-radius:16px;padding:18px 16px}
   <p id="why"></p>
   <details id="proof" hidden><summary>为什么能用一套权重给股票和期权定价？</summary><p id="proofText"></p></details>
   <div id="example"><b id="exampleTitle">回到这道题</b><p id="solution"></p></div>
+  <section id="codeLesson" aria-labelledby="codeTitle" hidden>
+    <h3 id="codeTitle">函数用法</h3>
+    <div id="functions"></div>
+    <div class="snippet">
+      <div class="row"><b id="codeLanguage"></b><button type="button" id="copyCode">复制代码</button></div>
+      <pre id="codeBlock" tabindex="0" aria-label="代码示例"><code id="codeSample"></code></pre>
+      <div class="result"><b>运行结果</b><pre id="codeOutput" tabindex="0" aria-label="运行结果"></pre></div>
+    </div>
+    <p id="copyStatus" role="status"></p>
+    <p id="codeNote"></p>
+  </section>
   <div id="experiment" hidden>
     <div class="row"><label for="weight">拖动试试 · 上涨权重 <output id="percent" for="weight"></output></label>
     <button type="button" id="match">对齐今天的股价</button></div>
@@ -1401,6 +1438,523 @@ function numberMistake(id,q,x){
   }
   return "";
 }
+// 与讲解共用专题 ID 和原题序号，计算题直接使用本次抽到的数据。
+function codeLessonFor(key,q){
+  const [a,b,c,d]=q.facts??[];
+  const needsFacts=["c6:2","did:0","ts:0","ts:1","c8:0","c8:1","c18:1","ml:0","ml:1","ml:2"];
+  if(needsFacts.includes(key)&&!q.facts)return null;
+  const demo=(lib,functions,code,output,note)=>({lib,functions,code,output:String(output),note});
+  const pd="pandas",np="NumPy",sk="scikit-learn",py="标准库";
+  switch(key){
+    case "c6:0":
+      return demo(pd,[
+        ["sort_values(['股票', '日期'])","先按股票、再按日期升序排列。题目已排好序，实际拿到原始表时先做这步。"],
+        ["groupby('股票')['收盘价']","把每只股票分开，只取各自的收盘价。每组的第一行都没有上一笔。"],
+        ["pct_change()","用本行价格除以上一行价格再减 1。返回小数，0.1 表示上涨 10%。"],
+        ["diff()","用本行减上一行。100 元涨到 110 元，价差是 10 元，收益率是 10%。"]
+      ],`import pandas as pd
+
+df = pd.DataFrame({
+    '股票': ['A', 'A', 'B', 'B'],
+    '日期': ['01-02', '01-03'] * 2,
+    '收盘价': [100, 110, 55, 44]
+})
+df = df.sort_values(['股票', '日期'])
+
+# 正确做法：每只股票单独算
+df['收益率'] = df.groupby('股票')['收盘价'].pct_change()
+print(df['收益率'].round(4).tolist())
+
+# 对照：直接拿整列的上一行来算
+print(df['收盘价'].pct_change().round(4).tolist())`,
+        "[nan, 0.1, nan, -0.2]\n[nan, 0.1, -0.5, -0.2]",
+        "看第三个数。B 第一次报价 55 元，没有前值，结果应为 NaN。第二行输出把 A 的 110 元当成了 B 的前值，算出 55 ÷ 110 − 1 = −50% 的假跌幅。B 真正的第二笔收益是 44 ÷ 55 − 1 = −20%。");
+    case "c6:1":
+      return demo(pd,[
+        ["merge(on=keys)","只有股票和日期都相同的行才配对。"],
+        ["validate='one_to_one'","检查两边的组合键是否各自唯一。任意一边有重复，pandas 就会抛出 MergeError。"]
+      ],`import pandas as pd
+
+keys = ['股票', '日期']
+price = pd.DataFrame([['A', '01-02', 10]],
+                     columns=keys + ['价格'])
+vol = pd.DataFrame([['A', '01-02', 80]],
+                   columns=keys + ['成交量'])
+out = price.merge(vol, on=keys, validate='one_to_one')
+print(*out.iloc[0])
+
+# 故意把右表同一行放两次，看看校验是否生效
+try:
+    price.merge(pd.concat([vol, vol]), on=keys,
+                validate='one_to_one')
+except pd.errors.MergeError:
+    print('校验失败，组合键重复')`,
+        "A 01-02 10 80\n校验失败，组合键重复",
+        "第一次把价格和成交量放在同一行。第二次即使指定 how='inner'，重复键仍会触发校验。");
+    case "c6:2":
+      return demo(pd,[
+        ["merge(how='inner')","保留两边都出现的键，每条左记录都会与同键的每条右记录配对。"],
+        ["len(out)","直接数合并后的行数，和手算结果核对。"]
+      ],`import pandas as pd
+
+left = pd.DataFrame({'股票': ['A'] * ${a}})
+right = pd.DataFrame({'股票': ['A'] * ${b}})
+out = left.merge(right, on='股票', how='inner')
+print(len(out))`,a*b,
+        `左边的每一行都能在右边找到 ${b} 个匹配，所以有 ${a} × ${b} = ${a*b} 行。多个键时，先按键分别相乘，再相加。`);
+    case "c6:3":
+      return demo(pd,[
+        ["bfill()","向后找下一条有效值，用它补当前缺口。"],
+        ["ffill()","沿用之前最近的有效值。"],
+        ["shift(1)","把原序列向下移一行，缺失值也跟着移动。"],
+        ["diff()","计算相邻两行之差，缺任一端就无法计算。"]
+      ],`import pandas as pd
+
+price = pd.Series([10, None, 12, 15])
+print('后值填充', price.bfill().tolist())
+print('前值填充', price.ffill().tolist())
+print('上一行', price.shift(1).tolist())
+print('价差', price.diff().tolist())`,
+        "后值填充 [10.0, 12.0, 12.0, 15.0]\n前值填充 [10.0, 10.0, 12.0, 15.0]\n上一行 [nan, 10.0, nan, 12.0]\n价差 [nan, nan, nan, 3.0]",
+        "第二天还看不到第三天的 12 元。若用 bfill()，回测在第二天就提前用了这个报价。");
+    case "c6:4":
+      return demo(pd,[
+        ["duplicated(keys, keep=False)","标记重复组合键的全部记录，第一条也会被标记。"],
+        ["merge(indicator=True)","增加 _merge 列。配合外连接，可以找出只在一边出现的键。"]
+      ],`import pandas as pd
+
+keys = ['股票', '日期']
+left = pd.DataFrame([['A', 1], ['A', 1], ['B', 1]],
+                    columns=keys)
+right = pd.DataFrame([['A', 1], ['C', 1]], columns=keys)
+print(left.duplicated(keys, keep=False).tolist())
+
+# 这里只核对键的覆盖范围，保留原始行情表
+audit = left[keys].drop_duplicates().merge(
+    right[keys].drop_duplicates(), on=keys,
+    how='outer', indicator=True, validate='one_to_one')
+print(audit.sort_values('股票')['_merge'].tolist())`,
+        "[True, True, False]\n['both', 'left_only', 'right_only']",
+        "A 在左表重复，B 只在左表，C 只在右表。去重后的键清单只能检查覆盖范围，原表的重复原因仍要核实。");
+    case "did:0":
+      return demo(pd,[
+        ["diff(axis=1)","沿列方向算差。列按政策前、政策后排列，每行得到一组的变化量。"],
+        [".loc[组名]","按行标签读取变化量，用处理组减去对照组。"]
+      ],`import pandas as pd
+
+rates = pd.DataFrame({
+    '政策前': [${a}, ${c}],
+    '政策后': [${a+b}, ${c+d}]
+}, index=['处理组', '对照组'])
+change = rates.diff(axis=1)['政策后']
+print(change.tolist())
+print(change.loc['处理组'] - change.loc['对照组'])`,
+        `[${b}, ${d}]\n${b-d}`,"表中直接填入百分数。两次相减后单位仍是百分点，无需再乘 100。");
+    case "did:1":
+      return demo(pd,[
+        ["diff()","对每组算相邻时期的变化。"],
+        ["sub()","按时期对齐两组变化量后相减。"]
+      ],`import pandas as pd
+
+treated = pd.Series([20, 23, 25])
+control = pd.Series([10, 13, 15])
+gap = treated.diff().sub(control.diff())
+print(gap.dropna().tolist())`,"[0.0, 0.0]",
+        "两组水平相差 10，但各期变化都是先加 3、再加 2。政策前走势一致可以支持假设，仍无法观测政策后的反事实。");
+    case "did:2":
+      return demo(np,[
+        ["np.column_stack()","将各期置信下限、上限拼成两列。"],
+        ["1.96 × 标准误","用大样本正态近似构造单个系数的 95% 置信区间。"]
+      ],`import numpy as np
+
+beta = np.array([0.1, 0.1])
+se = np.array([0.1, 1.0])
+lo, hi = beta - 1.96 * se, beta + 1.96 * se
+print(np.column_stack([lo, hi]).round(3).tolist())`,
+        "[[-0.096, 0.296], [-1.86, 2.06]]",
+        "两个区间都含 0，但第二个区间允许很大的趋势差。还要看经济上能接受多大的偏离，以及政策前系数的联合检验。");
+    case "did:3":
+      return demo(pd,[
+        ["groupby('入选').mean()","分组检查政策前的水平与变化，识别两组原有的差异。"]
+      ],`import pandas as pd
+
+df = pd.DataFrame({'入选': [1, 1, 0, 0],
+                   '前两期': [10, 12, 5, 7],
+                   '前一期': [14, 16, 6, 8]})
+df['变化'] = df['前一期'] - df['前两期']
+print(df.groupby('入选')['变化'].mean().to_dict())`,
+        "{0: 1.0, 1: 4.0}","政策尚未实施，入选组就比未入选组多增长了 3。应先追查选样规则，再判断能否直接比较。");
+    case "ts:0":
+      return demo(np,[
+        ["np.square(r)","对每段对数收益率分别平方，正负波动都计入。"],
+        ["np.sqrt(...sum())","先加总得到实现方差，再开平方得到实现波动率。"]
+      ],`import numpy as np
+
+r = np.array([${a}, -${b}, ${c}]) / 100
+rv = np.square(r).sum()
+print(f'{np.sqrt(rv):.2%}')`,
+        Math.hypot(a,b,c).toFixed(2)+"%","输入先转成小数，输出时用 .2% 转回百分数。这里没有除以样本数，也没有年化。");
+    case "ts:1":
+      return demo(py,[
+        ["next_var(error, var)","把 GARCH(1,1) 的一步预测写成函数，参数分别是本期残差与本期方差。"],
+        ["error ** 2","先将残差平方。正负相反但绝对值相同的冲击贡献相同。"]
+      ],`def next_var(error, var):
+    return 0.2 + 0.1 * error ** 2 + 0.8 * var
+
+print(round(next_var(-${a}, ${b}), 2))`,
+        (0.2+0.1*a*a+0.8*b).toFixed(1),"函数返回方差。若另有题目要求波动率，再对这个返回值开平方。");
+    case "ts:2":
+      return demo(pd,[
+        ["rolling(3).var(ddof=0)","在每个收盘时点，用最近 3 笔收益计算方差，分母取 3。"],
+        ["shift(1)","把在 t 日算出的方差预测移到 t+1 日，与当天实现方差对齐。"],
+        ["dropna()","只在两种预测和实际值都齐全的日期比较误差。"]
+      ],`import pandas as pd
+
+r = pd.Series([1, -1, 0, 2, -2])
+pred = pd.DataFrame({
+    '滚动': r.rolling(3).var(ddof=0).shift(1),
+    # 示例中已按目标日对齐的 GARCH 预测
+    'GARCH': [None, None, None, 1.0, 2.0],
+    '实现': [None, None, None, 1.2, 1.8]
+}).dropna()
+err = pred[['滚动', 'GARCH']].sub(pred['实现'], axis=0)
+print(err.pow(2).mean().round(4).to_dict())`,
+        "{'滚动': 0.1721, 'GARCH': 0.04}","这里用同两天的均方误差比较预测。示例的 GARCH 预测和实现方差是给定值，实际回测要逐期生成预测。");
+    case "ts:3":
+      return demo(np,[
+        ["np.log(price)","对正价格取自然对数。"],
+        ["np.diff(...)","相邻对数价格相减，得到连续复利收益率。"]
+      ],`import numpy as np
+
+price = np.array([100, 110, 121, 119])
+ret = np.diff(np.log(price))
+print(ret.round(4).tolist())`,"[0.0953, 0.0953, -0.0167]",
+        "前两段的涨幅都是 10%，对应的对数收益都约为 0.0953。四个价格只够演示变换，判断平稳性还需要更长序列和统计检验。");
+    case "c8:0":
+      return demo(py,[
+        ["eligible(value, rate)","输入市值和折算率的百分数，返回可折算金额。"],
+        ["round(x, 2)","保留两位小数，避免显示浮点计算的尾差。"]
+      ],`def eligible(value, rate):
+    return value * rate / 100
+
+print(round(eligible(${a}, ${b}), 2))`,
+        (a*b/100).toFixed(2).replace(/0$/,""),"市值用万元输入，输出也是万元。折算率按题目中的数字传入，函数内只除一次 100。");
+    case "c8:1":
+      return demo(py,[
+        ["coverage(cash, stock, debt)","按题设汇总资产，再除以负债。三项金额必须使用同一单位。"],
+        [".2%","将小数按百分比显示，保留两位小数。"]
+      ],`def coverage(cash, stock, debt):
+    return (cash + stock) / debt
+
+ratio = coverage(${a}, ${b}, ${c})
+print(f'{ratio:.2%}')`,(100*(a+b)/c).toFixed(2)+"%",
+        "函数内部返回的是倍数，最后一行才换算成百分数。负债为零时这个比值没有定义。");
+    case "c8:2":
+      return demo(pd,[
+        ["Series.div()","把同一卖出金额分别除以两只股票的日成交额，比较卖单占比。"]
+      ],`import pandas as pd
+
+# 成交额与卖出金额均用万元
+turnover = pd.Series({'A': 10000, 'B': 100})
+sell = pd.Series({'A': 50, 'B': 50})
+print(sell.div(turnover).mul(100).to_dict())`,
+        "{'A': 0.5, 'B': 50.0}","同样卖出 50 万元，占 A 日成交额的 0.5%，却占 B 的 50%。这是衡量变现压力的一个指标，不能单独决定折算率。");
+    case "c18:0":
+      return demo(pd,[
+        ["groupby(['代码', '交易日'])","同时按股票和交易日分组，每个交易日单独起算。"],
+        ["shift(1)","取组内上一分钟的价格，与 DolphinDB 在组内使用 prev(px) 的思路相同。"]
+      ],`import pandas as pd
+
+df = pd.DataFrame({
+    '代码': ['A'] * 4, '交易日': [1, 1, 2, 2],
+    '分钟': [930, 931, 930, 931],
+    '价格': [10, 11, 20, 19]
+})
+df = df.sort_values(['代码', '交易日', '分钟'])
+prev = df.groupby(['代码', '交易日'])['价格'].shift(1)
+print((df['价格'] / prev - 1).round(4).tolist())`,
+        "[nan, 0.1, nan, -0.05]",
+        "第二天 9:30 的前值为空，隔夜跳空不会混入日内收益。在 DolphinDB 的分钟表 t 上，可用 select sym, day, tm, px / prev(px) - 1 as ret from t context by sym, day csort tm 按证券和交易日分组，再在组内按分钟排序。");
+    case "c18:1":
+      return demo(pd,[
+        ["groupby('交易日')['价格'].pct_change()","取各交易日内部的相邻收益率。"],
+        ["count()","只统计非空结果。size 则会把首行的 NaN 一起算进去。"]
+      ],`import pandas as pd
+
+n, days = ${a}, ${b}
+df = pd.DataFrame({
+    '交易日': [day for day in range(days) for i in range(n)],
+    '价格': list(range(100, 100 + n)) * days
+})
+r = df.groupby('交易日')['价格'].pct_change()
+print(r.size, r.count())`,
+        `${a*b} ${(a-1)*b}`,`一共 ${a*b} 行，每天缺一个前值。扣掉 ${b} 个空值后，留下 ${(a-1)*b} 个有效收益率。`);
+    case "c18:2":
+      return demo(pd,[
+        ["drop_duplicates(subset=...)","按已确认的成交主键去掉重复传输的记录。"],
+        ["groupby(...).agg(...)","聚合时分别指定末价与总量所用的函数。末价取决于成交顺序。"]
+      ],`import pandas as pd
+
+# 同一交易所、同一股票、同一天的同一分钟
+t = pd.DataFrame({'分钟': [930, 930, 930],
+                  '序号': [1, 2, 2],
+                  '价格': [10, 11, 11],
+                  '数量': [80, 30, 30]})
+t = t.drop_duplicates(subset=['序号']).sort_values('序号')
+bar = t.groupby('分钟').agg({'价格': 'last', '数量': 'sum'})
+print(bar.iloc[0].tolist())`,"[11, 110]",
+        "序号 2 被重复传输，只保留一次。序号 1 和 2 是两笔真实成交，合计 110 股，末价 11 元。");
+    case "c7:0":
+    case "job-dec81:1":
+      return demo(sk,[
+        ["StandardScaler().fit(train)","只看训练集，按列记住均值和标准差。每行是一个样本，每列是一个特征。"],
+        ["transform(valid)","沿用训练参数，计算（验证值 − 训练均值）÷ 训练标准差。"]
+      ],`from sklearn.preprocessing import StandardScaler
+
+train = [[10], [20]]
+valid = [[25], [30]]
+scaler = StandardScaler().fit(train)
+print(scaler.mean_[0], scaler.scale_[0])
+print(scaler.transform(valid).ravel().tolist())`,
+        "15.0 5.0\n[2.0, 3.0]","验证值 25 比训练均值高 2 个标准差。若对验证集再次 fit，均值就会变成 27.5。神经网络常需缩放，按阈值分裂的树模型通常不依赖这一步。");
+    case "c7:1":
+      return demo(sk,[
+        ["DecisionTreeClassifier(max_depth=k)","设置候选树深。只用训练段拟合每棵树。"],
+        ["score(X, y)","这个分类器返回准确率。用验证段选树深，选定之后才用测试段打分。"]
+      ],`from sklearn.tree import DecisionTreeClassifier
+
+# 三段样本按时间先后排列
+X = [[0], [1], [2], [3], [1], [3], [0], [2]]
+y = [0, 1, 1, 0, 1, 0, 0, 1]
+models = {}
+for k in [1, 2]:
+    tree = DecisionTreeClassifier(max_depth=k, random_state=0)
+    models[k] = tree.fit(X[:4], y[:4])
+
+def val_score(k):
+    return models[k].score(X[4:6], y[4:6])
+
+best = max(models, key=val_score)
+print(best, models[best].score(X[6:], y[6:]))`,
+        "2 1.0","前 4 行训练，中间 2 行选参，最后 2 行测试。示例中深度 2 的树答对了两条测试记录，样本太少，不能据此判断真实表现。");
+    case "c7:2":
+      return demo(pd,[
+        ["pd.to_datetime()","把公告与决策时间统一成可比较的时间戳。"],
+        ["pd.merge_asof(direction='backward')","对每个决策时点只向过去匹配最近的披露记录。两张表都要先按时间升序排列。"]
+      ],`import pandas as pd
+
+# 单只股票，假设时间都在同一时区
+trade = pd.DataFrame({'时点': pd.to_datetime([
+    '2025-04-25 15:00', '2025-04-28 09:30'])})
+report = pd.DataFrame({
+    '公告': pd.to_datetime(['2025-04-25 18:00']),
+    'EPS': [1.2]})
+out = pd.merge_asof(trade, report, left_on='时点',
+                    right_on='公告', direction='backward')
+print(out['EPS'].tolist())`,
+        "[nan, 1.2]","周五收盘时财报尚未发布，周一开盘时才可用。多只股票还要加 by='股票'，防止跨股票匹配。");
+    case "c7:3":
+      return demo(pd,[
+        ["shift(-20)","在按交易日排序的单股序列里，取 20 个交易日后的日期作为标签结束日。"],
+        ["end < T","只保留验证开始前已经能完整观察到的标签。"]
+      ],`import pandas as pd
+
+# 用交易日序号代替日期，验证从第 25 日开始
+day = pd.Series(range(1, 51))
+end = day.shift(-20)
+T = 25
+print(day[(day < T) & (end < T)].tolist())`,
+        "[1, 2, 3, 4]","第 4 日的标签到第 24 日结束，可以训练。第 5 日的标签用到第 25 日，已经碰到验证期。");
+    case "c7:4":
+      return demo(sk,[
+        ["TfidfVectorizer.fit()","只用训练期新闻学习词典与逆文档频率。这里用空格标出中文词边界。"],
+        ["transform()","把验证新闻投影到固定的训练词典。没见过的词不会增加新列。"]
+      ],`from sklearn.feature_extraction.text import TfidfVectorizer
+
+vec = TfidfVectorizer()
+vec.fit(['银行 盈利', '银行 降息'])
+x = vec.transform(['银行 新词'])
+print(vec.get_feature_names_out().tolist())
+print(x.toarray().tolist())`,
+        "['盈利', '银行', '降息']\n[[0.0, 1.0, 0.0]]","验证句中只有“银行”出现在训练词典。默认按行做 L2 归一化，唯一非零的权重变为 1。");
+    case "ml:0":
+    case "ml:1":
+    case "ml:2":{
+      const fn=["precision_score","recall_score","f1_score"][q.i];
+      const ratio=[a/(a+b),a/(a+c),2*a/(2*a+b+c)][q.i];
+      return demo(sk,[
+        [fn+"(y_true, y_pred)","第一个参数传真实标签，第二个参数传预测标签，1 表示上涨。"],
+        ["[1] * tp","将 1 重复 tp 次。下面按命中、误报、漏报的顺序构造两列标签。"]
+      ],`from sklearn.metrics import ${fn}
+
+tp, fp, fn = ${a}, ${b}, ${c}
+y_true = [1] * tp + [0] * fp + [1] * fn
+y_pred = [1] * tp + [1] * fp + [0] * fn
+score = ${fn}(y_true, y_pred)
+print(f'{score:.6f}')`,
+        ratio.toFixed(6),`函数返回小数，换成百分数约为 ${(ratio*100).toFixed(2)}%。`+["只看预测上涨的记录，分母为命中加误报。","只看实际上涨的记录，分母为命中加漏报。","F1 同时惩罚漏报和误报。"][q.i]+"三种正类指标都不依赖真负例的数量。");
+    }
+    case "ml:3":
+      return demo(sk,[
+        ["accuracy_score()","统计全部样本中预测正确的比例。"],
+        ["recall_score()","只在真实正类中统计被正确识别的比例。"]
+      ],`from sklearn.metrics import accuracy_score, recall_score
+
+y_true = [1] + [0] * 99
+y_pred = [0] * 100
+print(f'准确率 {accuracy_score(y_true, y_pred):.0%}')
+print(f'召回率 {recall_score(y_true, y_pred):.0%}')`,
+        "准确率 99%\n召回率 0%","实际上涨的那一只也被预测为下跌，因此模型一个上涨机会都没抓住。");
+    case "job-dec53:4":
+      return demo(sk,[
+        ["LinearRegression().fit(X, y)","用最小二乘法拟合因变量与特征的线性关系，默认包含截距。"],
+        ["coef_ / intercept_","从拟合结果中读取斜率和截距。"]
+      ],`from sklearn.linear_model import LinearRegression
+
+market = [[-1], [0], [1]]
+stock = [-1, 1, 3]
+reg = LinearRegression().fit(market, stock)
+print(round(reg.coef_[0], 2), round(reg.intercept_, 2))`,
+        "2.0 1.0","用百分点表示收益时，拟合关系为个股收益 = 1 + 2 × 市场收益。面试时应结合自己实际做过的回归说明变量、样本和检验方法。");
+    case "job-dec81:0":
+      return demo(pd,[
+        ["corr()","计算两列特征的线性相关系数。"],
+        ["drop(columns=...)","删除已确认冗余的列，保留原始数据供对照。"]
+      ],`import pandas as pd
+
+X = pd.DataFrame({'元': [3, 5, 8], '分': [300, 500, 800]})
+print(round(X['元'].corr(X['分']), 2))
+print(X.drop(columns='分').columns.tolist())`,
+        "1.0\n['元']","这里两列只是单位不同，删掉一列不损失信息。对于仅高度相关的特征，还需比较删列前后的样本外表现。");
+    case "job-dec81:2":
+      return demo(sk,[
+        ["SimpleImputer(strategy='median')","按每列的中位数填补缺失值。"],
+        ["fit() / transform()","只在训练集估计中位数，再用同一个填补器处理后续数据。"]
+      ],`import numpy as np
+from sklearn.impute import SimpleImputer
+
+fill = SimpleImputer(strategy='median')
+fill.fit([[10], [np.nan], [30]])
+print(fill.transform([[np.nan], [80]]).tolist())`,
+        "[[20.0], [80.0]]","训练集中有效值为 10 和 30，中位数是 20。验证集的 80 不参与估计。");
+    case "job-dec81:3":
+      return demo(np,[
+        ["np.median()","先求中位数，再对绝对偏差取中位数，得到未缩放的 MAD。"],
+        ["np.corrcoef(x, y)[0, 1]","取横截面因子与下期收益的 Pearson 相关系数，即这里的 IC。"],
+        ["adam_first(g, lr)","演示 Adam 从零状态出发、做完偏差修正后的第一步更新量。"]
+      ],`import numpy as np
+
+x = np.array([1., 2., 3.])
+y = np.array([0.01, 0.02, 0.03])
+mad = np.median(np.abs(x - np.median(x)))
+ic = np.corrcoef(x, y)[0, 1]
+
+def adam_first(g, lr=0.001):
+    return -lr * g / (np.sqrt(g ** 2) + 1e-8)
+
+print(mad, round(ic, 2), round(adam_first(2), 5))`,
+        "1.0 1.0 -0.001","三项依次描述离散程度、因子预测相关性和参数更新量。后续 Adam 步骤还要维护梯度与梯度平方的指数移动平均。");
+    case "job-dec99:1":
+      return demo(py,[
+        ["a + b","两个 Python 列表相加会把元素依次拼起来。"],
+        ["statistics.median()","内部排序，奇数个元素取中间值，偶数个取中间两个的平均值。"]
+      ],`from statistics import median
+
+a = [1, 3]
+b = [2, 8]
+print(median(a + b))`,"2.5","合并排序得到 [1, 2, 3, 8]，中间两项为 2 和 3。如果题目指定两个数组已排序并要求对数时间，需要改用较短数组上的二分划分。");
+    case "job-dec99:2":
+    case "job-dec99:4":
+      return demo(np,[
+        ["np.linalg.matrix_rank(X)","求设计矩阵的秩。秩小于列数时，最小二乘系数不能唯一确定。"],
+        ["X[:, :2]","取全部行和前两列，删掉与第二列成比例的第三列。"]
+      ],`import numpy as np
+
+X = np.array([[1, 1, 2],
+              [1, 2, 4],
+              [1, 3, 6]])
+for m in [X, X[:, :2]]:
+    print('列数', m.shape[1], '秩', np.linalg.matrix_rank(m))`,
+        "列数 3 秩 2\n列数 2 秩 2","第三列等于第二列的两倍。删掉它后剩余列满秩。高度相关但仍满秩时，可继续检查条件数和系数稳定性。");
+    case "job-dec99:3":
+      return demo(pd,[
+        ["pd.get_dummies()","把类别转换成一组 0/1 列。"],
+        ["drop_first=True","删去一个基准类别，避免与回归截距完全共线。"]
+      ],`import pandas as pd
+
+sector = pd.Series(['A', 'B', 'C', 'A'])
+X = pd.get_dummies(sector, drop_first=True, dtype=int)
+print(X.columns.tolist())
+print(X.to_numpy().tolist())`,
+        "['B', 'C']\n[[0, 0], [1, 0], [0, 1], [0, 0]]","两列都为 0 表示基准组 A。带截距回归中，B、C 的系数衡量它们各自与 A 的差异。");
+    case "job-dec123:0":
+      return demo(sk,[
+        ["TimeSeriesSplit(n_splits=2)","按时间先后生成两轮训练、验证索引。后一轮训练集包含上一轮已经过去的日期。"],
+        ["split(X)","输入必须已经按时间排序。这里每个位置代表一天。"]
+      ],`from sklearn.model_selection import TimeSeriesSplit
+
+days = list(range(6))
+for train, valid in TimeSeriesSplit(n_splits=2).split(days):
+    print(train.tolist(), valid.tolist())`,
+        "[0, 1] [2, 3]\n[0, 1, 2, 3] [4, 5]","本例适用于时间有先后关系的数据。若标签要等多天才实现，还要检查标签截止日并设置隔离期。");
+    case "job-dec123:2":
+      return demo(py,[
+        ["lora_params(n_in, n_out, rank)","将秩为 r 的更新拆成两个矩阵，参数个数为 r × 输入维度 + 输出维度 × r。"]
+      ],`def lora_params(n_in, n_out, rank):
+    return rank * (n_in + n_out)
+
+one = lora_params(1024, 1024, 8)
+print(one, 2 * one)`,"16384 32768","假设 K、V 均为 1024 × 1024，单个投影新增 16384 个参数，同层两个投影合计 32768 个。这里只统计两个低秩矩阵。");
+    default:return null;
+  }
+}
+
+function renderCodeLesson(demo){
+  const el=id=>document.getElementById(id);
+  el("codeLesson").hidden=!demo;
+  if(!demo)return;
+  el("functions").replaceChildren();
+  for(const [call,meaning] of demo.functions){
+    const row=document.createElement("div");
+    const name=document.createElement("code"),desc=document.createElement("span");
+    name.textContent=call;
+    desc.textContent=meaning;
+    row.append(name,desc);
+    el("functions").append(row);
+  }
+  el("codeLanguage").textContent="代码示例 · Python / "+demo.lib;
+  const sample=el("codeSample");
+  sample.replaceChildren();
+  // 只给示例中的字符串、关键词和注释着色，复制时仍是原始纯文本。
+  const tokens=demo.code.split(/(#[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:import|from|as|def|return|for|in|try|except|True|False|None)\b)/g);
+  tokens.forEach((part,i)=>{
+    if(i%2===0){sample.append(part);return}
+    const span=document.createElement("span");
+    span.className=part.startsWith("#")?"comment":/^['"]/.test(part)?"str":"kw";
+    span.textContent=part;
+    sample.append(span);
+  });
+  el("codeOutput").textContent=demo.output;
+  el("codeNote").textContent=demo.note;
+  el("codeBlock").scrollLeft=el("codeOutput").scrollLeft=0;
+  el("copyStatus").textContent="";
+  el("copyCode").onclick=async()=>{
+    const status=el("copyStatus");
+    try{
+      await navigator.clipboard.writeText(demo.code);
+      if(sample.textContent===demo.code)status.textContent="已复制，可以粘贴到 Python 或 Jupyter 中运行。";
+    }catch{
+      if(sample.textContent!==demo.code)return;
+      const range=document.createRange();
+      range.selectNodeContents(sample);
+      const selection=window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent="已选中代码，请按 Ctrl+C 或使用系统的复制菜单。";
+    }
+  };
+}
+
 function renderLesson(topic,q){
   const el=id=>document.getElementById(id);
   const incorrect=q.step==="done"&&!q.ok;
@@ -1420,7 +1974,9 @@ function renderLesson(topic,q){
   el("brief").textContent=incorrect?"":q.info;
   el("queueNote").textContent=incorrect?"已加入本专题复练":q.type==="oral"&&q.ok?"已标记为掌握":"";
   el("lesson").hidden=false;
-  el("lesson").open=incorrect;
+  const codeDemo=codeLessonFor(key,q);
+  renderCodeLesson(codeDemo);
+  el("lesson").open=incorrect||!!codeDemo;
   el("concept").textContent=(incorrect?"知识点 · ":"为什么这样做 · ")+name;
   el("why").textContent=tree?.why??why;
   el("example").hidden=!incorrect;
