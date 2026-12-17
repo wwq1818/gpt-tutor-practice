@@ -1,0 +1,1729 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分科练习 · GPT Tutor</title>
+<style>
+:root{color-scheme:light;--ink:#143346;--muted:#526d79;--accent:#096957;--line:#d8e4e4;--paper:#fff;--pale:#e4f4ee;--warn:#9c440e}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f2f6f5;font:16px/1.68 "Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,a{cursor:pointer}
+button{background:transparent;border:0;padding:0}
+button,a,select{touch-action:manipulation}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #cf8318;outline-offset:3px}
+[hidden]{display:none!important}
+.frame{width:min(1120px,94vw);margin:auto}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);background:#fff}
+header .frame{min-height:72px;gap:14px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px}
+svg{display:block}
+header .brand span{font-size:14px;font-weight:500;border-left:1px solid var(--line);padding-left:14px}
+header a{font-size:14px}
+main.frame{display:grid;grid-template-columns:272px minmax(0,1fr);gap:30px;margin-top:32px;margin-bottom:40px}
+aside{border-radius:20px;background:#113749;padding:22px 14px;color:white;align-self:start}
+aside h2{font-size:14px;margin:1px 12px 18px;color:#c1d8de;font-weight:500;letter-spacing:1px}
+nav{display:grid;gap:5px}
+nav button{display:flex;align-items:center;gap:12px;width:100%;font-size:15px;text-align:left;padding:14px 12px;border-radius:11px}
+nav button:hover{background:#234f61}
+nav button[aria-current=true]{background:#cef3df;color:#0e463c;font-weight:700}
+nav span{font:14px/1.4 ui-monospace,monospace;opacity:.8}
+nav small{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+aside p{color:#c2d9df;font-size:13px;border-top:1px solid #356070;padding-top:16px;margin:16px 12px 2px}
+main section{min-width:0}
+h1{font-size:clamp(23px,2.3vw,30px);letter-spacing:.02em;line-height:1.45;margin:0}
+select{background:var(--paper);border:1px solid #bfd1d1;max-width:100%;border-radius:10px;padding:9px 12px;min-width:0}
+#mobile{display:none}
+.sub{display:flex;gap:14px;align-items:center;margin:18px 0 22px}
+.sub label{font-size:14px;white-space:nowrap;color:var(--muted)}
+.sub select{flex:1;font-weight:600}
+article{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 5px 20px #15364805;padding:clamp(19px,3.1vw,36px)}
+.topline{font-size:14px;color:var(--muted)}
+#badge{color:var(--accent);background:var(--pale);border-radius:7px;padding:4px 11px;font-weight:600}
+#badge.review{background:#fff0e2;color:var(--warn)}
+#question{font-size:clamp(19px,1.8vw,23px);font-weight:600;line-height:1.7;margin:22px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#answers{display:grid;gap:11px}
+.choice{border:1px solid #cddcdc;border-radius:12px;display:flex;gap:14px;padding:12px 16px;text-align:left;align-items:center;line-height:1.6;overflow-wrap:anywhere}
+.choice span{display:grid;place-items:center;min-width:30px;height:30px;border-radius:8px;background:#f1f5f6;font:600 15px system-ui}
+.choice:enabled:hover{border-color:var(--accent);background:#f4faf7}
+.choice:disabled{cursor:default}
+.choice.correct{background:#eefaf2;border-color:var(--accent);color:var(--accent)}
+.choice.wrong{background:#fff5eb;border-color:#c77b4a;color:var(--warn)}
+.choice.correct span,.choice.wrong span{background:currentColor;color:white}
+.choice.correct span{background:#18715e}
+.choice.wrong span{background:#b65720}
+input,textarea{width:100%;border:1px solid #b2c9cb;background:#fafcfc;border-radius:10px;padding:13px;resize:vertical}
+.number{display:flex;gap:12px;align-items:center}
+.number input{flex:1;min-width:0}
+#help,#status,footer,.minor{font-size:13px;color:var(--muted)}
+#help{margin:0 0 12px}
+#feedback{background:#eef8f3;border-radius:12px;margin-top:20px;padding:16px 20px;font-size:16px;overflow-wrap:anywhere}
+#feedback.wrong{background:#fff4e8}
+#feedback strong{color:var(--accent)}
+#feedback.wrong strong,#error{color:var(--warn)}
+#feedback{scroll-margin-top:18px}
+#feedback p,#lesson p{margin:6px 0;white-space:pre-line}
+#feedback p:empty{display:none}
+#queueNote{font-size:13px;color:#7e4a2b}
+#lesson{margin-top:19px;line-height:1.78;overflow-wrap:anywhere}
+#lesson summary{cursor:pointer;font-weight:600;color:var(--accent)}
+#concept{font-size:18px}
+#why{margin:10px 0 15px}
+#example{border-left:3px solid #68b29e;padding:2px 0 2px 15px;margin:14px 0}
+#example b{color:var(--accent);font-size:14px}
+#proof{font-size:15px;margin:12px 0}
+#proof p{color:#365666}
+#transfer{background:#eff6f5;border-radius:12px;padding:13px 17px;margin-top:16px}
+#transfer b{font-size:14px;color:var(--accent)}
+#transfer summary{font-size:14px}
+#transfer details[open] p{border-top:1px solid var(--line);padding-top:8px}
+#experiment{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:18px 0;font-size:14px;font-variant-numeric:tabular-nums}
+#experiment input{accent-color:var(--accent);cursor:ew-resize;padding:0;margin:10px 0 0;height:24px}
+#experiment output{color:var(--accent);font-weight:700;font-size:17px}
+#experiment button{padding:4px 10px;color:var(--accent);font-weight:600;background:#e5f4ee;border-radius:8px}
+#experiment .scale{font-size:12px;color:var(--muted)}
+#priced{font-weight:600}
+#priced.close{color:var(--accent)}
+#error{font-size:14px;margin-top:8px}
+#actions{margin-top:22px;gap:12px;display:flex;align-items:center;flex-wrap:wrap}
+.btn{border-radius:10px;padding:10px 20px;font-weight:600;font-size:15px;min-height:44px}
+.primary{background:var(--accent);color:white;margin-left:auto}
+.primary:hover{background:#084e42}
+.ghost{border:1px solid #ccdcdd;color:var(--accent)}
+.ghost:hover{background:#edf6f3}
+#skip{color:var(--muted);font-size:14px;padding:8px}
+.bottom{margin-top:24px;border-top:1px solid #e3ebeb;padding-top:16px;color:var(--muted);font-size:14px}
+#review{color:var(--warn);font-weight:600}
+#review:disabled{color:var(--muted);cursor:default;font-weight:400}
+footer{margin:16px 4px}
+#status.fail{color:var(--warn)}
+@media(max-width:890px){
+main.frame{grid-template-columns:1fr;margin-top:18px;gap:14px}
+aside,h1{display:none}
+#mobile{display:block;width:100%;background:#123748;color:white;font-size:17px;font-weight:600;padding:12px}
+.sub{margin:12px 0 16px;gap:8px}
+header .frame{min-height:60px}
+#actions{gap:8px}
+footer{line-height:1.8}
+}
+@media(max-width:500px){
+.brand{gap:8px;font-size:16px}
+header .brand span{padding-left:9px}
+.sub label{display:none}
+.sub select{font-size:15px}
+.topline,.bottom{font-size:13px;gap:8px}
+article{border-radius:16px;padding:18px 16px}
+.btn{padding:10px 14px}
+.choice{padding:12px;gap:10px}
+#question{margin:16px 0}
+#feedback{padding:12px 14px}
+#help{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header><div class="frame row">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0b6856"/><path fill="none" stroke="#d7f9eb" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M6 8q4-1 10 2 6-3 10-2v15q-4-1-10 2-6-3-10-2ZM16 10v15"/></svg>GPT Tutor <span>分科练习</span></div>
+</div></header>
+<main class="frame">
+<aside><h2>练习方向</h2><nav id="courses" aria-label="切换练习方向"></nav>
+<p>数字为各方向已完成的题数。<br>不设题量上限，切换前自动保存。</p></aside>
+<section>
+<h1 id="title"></h1>
+<select id="mobile" aria-label="选择练习方向"></select>
+<div class="sub"><label for="topic">当前专题</label><select id="topic"></select></div>
+<article>
+<div class="row topline"><span id="badge"></span><span id="counter"></span></div>
+<h2 id="question" aria-live="polite"></h2>
+<p id="help"></p>
+<form id="form">
+<div id="answers"></div>
+<div id="error" role="alert"></div>
+<div id="feedback" role="status" hidden>
+  <div class="row"><strong id="verdict"></strong><span id="queueNote"></span></div>
+  <p id="diagnosis"></p><p id="brief"></p>
+</div>
+<details id="lesson" hidden>
+  <summary id="concept"></summary>
+  <p id="why"></p>
+  <details id="proof" hidden><summary>为什么能用一套权重给股票和期权定价？</summary><p id="proofText"></p></details>
+  <div id="example"><b id="exampleTitle">回到这道题</b><p id="solution"></p></div>
+  <div id="experiment" hidden>
+    <div class="row"><label for="weight">拖动试试 · 上涨权重 <output id="percent" for="weight"></output></label>
+    <button type="button" id="match">对齐今天的股价</button></div>
+    <input type="range" id="weight" min="0" max="100" step="0.01">
+    <div class="row scale"><span id="low"></span><span id="high"></span></div>
+    <p id="priced" aria-live="polite"></p>
+  </div>
+  <div id="transfer"><b>换个条件，你会怎么判断？</b><p id="follow"></p>
+    <details id="reveal"><summary>查看理由</summary><p id="reason"></p></details>
+  </div>
+</details>
+<div id="actions">
+<button id="skip" type="button">换一题</button>
+<button id="unsure" type="button" class="btn ghost">不会，记入复练</button>
+<button id="submit" type="submit" class="btn primary">提交答案</button>
+</div>
+</form>
+<div class="row bottom"><span id="stats"></span><button type="button" id="review"></button></div>
+</article>
+<footer class="row"><span>只练当前专题，做完一轮可继续。计算题使用练习假设。</span><span id="status"></span></footer>
+</section>
+</main>
+<script>
+"use strict";
+function general(bank){
+  const {add, pick, integer, calc, choice, oral} = bank;
+  add(1, "c5", "金融衍生工具 · 二叉树与无套利",
+    () => {
+      const u=pick(15,20,25,30), d=pick(10,15,20,25), r=integer(1,6);
+      return calc([100,100+u,100-d,r],`无分红股票现价 100 元，一期后涨至 ${100+u} 元或跌至 ${100-d} 元。同期无风险利率为 ${r}%。风险中性上涨概率是多少？`,100*(d+r)/(u+d),"%",`风险中性下，期末期望价格为 ${100+r} 元。上涨概率 = (${100+r} − ${100-d}) ÷ (${100+u} − ${100-d})。`);
+    },
+    () => {
+      const u=pick(12,16,20,24,28),d=pick(10,15,20),k=pick(95,100,105),r=integer(1,5);
+      return calc([u,d,k,r],`股票现价 100 元，不分红。一年后股价只能为 ${100+u} 或 ${100-d} 元，无风险年利率 ${r}%。一年期、行权价 ${k} 元的欧式看涨期权今天值多少？`,(100+u-k)*(d+r)/(u+d)/(1+r/100),"元",`上涨和下跌时收益分别为 ${100+u-k} 元和 0 元。上涨概率为 ${d+r}/${d+u}，将期望收益按 ${r}% 折现一年。`);
+    },
+    () => {
+      const u=integer(11,25),d=integer(10,22),k=pick(96,100,104);
+      return calc([u,d,k],`一期后股价为 ${100+u} 元或 ${100-d} 元。复制一份行权价 ${k} 元的欧式看涨期权，需要持有多少股标的？`,(100+u-k)/(u+d),"股",`持股数 = 期权到期收益之差 ÷ 股价之差 = ${100+u-k} ÷ ${u+d}。`);
+    },
+    choice("无分红股票的远期交割价明显高于持有成本定价。忽略交易成本且可自由借贷，怎样锁定价差？","借款买入股票，同时卖出远期","到期交付股票，收取交割价并偿还借款本息。价差就是锁定的收益。","卖空股票，同时卖出远期","借款买入股票，同时买入远期","卖空股票，同时买入远期"),
+    () => {
+      const s=integer(55,120),r=integer(1,6),k=pick(5,10,15);
+      return calc([s,r,k],`无分红股票现价 ${s} 元，可按年利率 ${r}% 借贷。还有一年到期的远期合同约定以 ${s+k} 元买入，当前多头价值是多少？`,s-(s+k)/(1+r/100),"元",`合约多头价值 = 股票现价 − 交割价现值 = ${s} − ${s+k} ÷ ${1+r/100}。`);
+    });
+  add(1,"c10","投资学 · 组合风险与收益",
+    () => {
+      const a=integer(12,35),b=integer(10,30),rho=pick(-0.5,0,0.25,0.5),w=pick(30,40,50,60,70);
+      return calc([a,b,rho,w],`股票 A、B 的年化波动率为 ${a}%、${b}%，相关系数 ${rho}。A 占 ${w}%，其余为 B。组合年化波动率是多少？`,Math.sqrt((w*a)**2+((100-w)*b)**2+2*rho*w*a*(100-w)*b)/100,"%",`令 x = ${w}% × ${a}，y = ${100-w}% × ${b}。组合波动率的百分数为 √(x² + y² + 2 × ${rho} × x × y)。`);
+    },
+    () => {
+      const b=integer(6,17)/10,r=integer(1,4),p=integer(4,9);
+      return calc([r,p,b],`已知无风险利率 ${r}%，市场风险溢价 ${p}%，股票 β 为 ${b}。按 CAPM 求必要收益率。`,r+b*p,"%",`必要收益率 = ${r}% + ${b} × ${p}%。题目已直接给出风险溢价。`);
+    },
+    () => {
+      const r=integer(1,4),m=integer(7,18),v=integer(10,30);
+      return calc([m,v,r],`组合年化收益率 ${m}%，年化波动率 ${v}%，无风险年利率 ${r}%。年化夏普比率是多少？`,(m-r)/v,"",`用同频率的超额收益除以波动率，即 (${m} − ${r}) ÷ ${v}。`);
+    },
+    choice("等权持有两只波动率相同的股票。以下哪种相关系数能让组合方差降到零？","−1","收益完全负相关且加权波动相同，两者的波动正好抵消。","0","0.5","1"));
+  add(1,"c9","实务一 · 债券投标与利率风险",
+    () => {
+      const d=integer(24,95)/10,b=pick(-30,-20,-10,10,15,25,40);
+      return calc([d,b],`债券修正久期 ${d} 年，到期收益率${b>0?"上升":"下降"} ${Math.abs(b)} bp。忽略凸性，价格约变化多少？下跌填负数。`,-d*b/100,"%",`ΔP/P ≈ −修正久期 × Δy。${b} bp 等于 ${b/100} 个百分点。`);
+    },
+    () => {
+      const y=integer(160,310),s=integer(25,100);
+      return calc([y,s],`同期限国债收益率为 ${(y/100).toFixed(2)}%，你要求额外获得 ${s} bp 的利差。对应的最低投标收益率是多少？`,(y+s)/100,"%",`100 bp 等于 1 个百分点，在国债收益率上加 ${s/100} 个百分点。`);
+    },
+    () => {
+      const n=integer(2,8),r=integer(2,6);
+      return calc([n,r],`面值 100 元的零息债还有 ${n} 年到期，收益率为 ${r}%，按年复利，当前合理价格是多少？`,100/(1+r/100)**n,"元",`到期只偿付本金，价格 = 100 ÷ (1 + ${r}%)^${n}。`);
+    },
+    oral("两只十年期同评级债券的收益率相差 30 bp。你会先查什么，再决定是否投标？","先匹配剩余久期和含权条款，核对发行人信用、担保及偿债安排，再比较成交深度、供给压力和资金成本。给出要求的最低利差。"));
+  add(1,"c1","金融整合实践 · 投资观察与汇报",
+    choice("参访中一位客户经理称智能投顾提高了留存率。哪条证据最有助于检验这个说法？","相近客户随机开放功能后，两组同期限留存率之差","随机分配能减轻用户主动选择产品造成的偏差，且应统一留存定义和观察期。","上线后注册用户总数","留存客户的访谈节选","同期全行存款余额"),
+    oral("参访后，你想用一张图说明指数化投资正在普及。如何区分净申购与市场上涨？","列明样本、时间和份额变动，分解净流入与投资回报。用同口径全市场规模作分母，单独标出新发产品和合并。"),
+    oral("你的小组用一次成功的基金推荐说明投顾能力强。答辩时，如何回应样本选择的质疑？","补齐同期所有推荐及未成功案例，统一观察期和风险基准，比较扣费后收益，说明样本量和无法识别的因素。"),
+    oral("如果参访访谈与公开数据相反，汇报时如何呈现这个分歧？","核对主体、样本、日期和单位，区分一线观察与总体统计。并列可核查的证据，再指出哪项新数据能区分两种解释。"));
+  add(1,"c20","行为金融 · 交易复盘",
+    () => {
+      const a=integer(2,12),b=integer(2,14);
+      return calc([a,b],`交易记录中有 ${a} 笔已实现盈利和 ${b} 笔账面盈利机会。已实现盈利比例 PGR 是多少？`,100*a/(a+b),"%",`PGR = 已实现盈利笔数 ÷ 全部盈利机会数 = ${a} ÷ (${a} + ${b})。`);
+    },
+    choice("基金因赎回压力卖出盈利股。只看这笔交易，可以判断处置效应吗？","证据不足，需要区分被迫出售与自主决策","先排除现金需求，再在可比机会集内比较卖出盈利股和亏损股的比例。","可以，卖出盈利股就足够","可以，任何提前止盈都算","只要之后股价上涨就能确认"),
+    oral("一只股票除息后股价跌破买入价，投资者继续持有。如何判断这笔持仓是否真的亏损？","统一复权口径，将股息、费用和持仓期间计入总回报。若价格已经包含股息调整，不能重复加回分红。"),
+    oral("投资者只转发支持持仓逻辑的研报。如何用他的研究笔记检验确认偏误？","先列出当时可得的正反两类信息，比较阅读、记录和采纳比例，控制信息质量和来源。可事先约定下调观点的条件。"));
+
+  add(2,"c2","公司金融 · 项目现金流与 NPV",
+    () => {
+      const e=integer(6,16)*5,d=integer(2,9)*5,i=integer(1,8),cap=integer(1,8)*5,w=integer(1,10);
+      return calc([e,d,i,cap,w],`某项目 EBIT 为 ${e} 万元，已扣除折旧 ${d} 万元。另有利息 ${i} 万元、资本开支 ${cap} 万元、净营运资本增加 ${w} 万元。所得税率 25%，当年 FCFF 为多少？`,e*0.75+d-cap-w,"万元",`FCFF = ${e} × 75% + ${d} − ${cap} − ${w}。从 EBIT 出发计算经营现金流，无需再扣融资利息。`);
+    },
+    () => {
+      const a=integer(8,15)*10,r=pick(6,8,10,12),x=integer(4,8)*10,y=integer(5,10)*10;
+      return calc([a,r,x,y],`项目现在支出 ${a} 万元，第 1、2 年末分别流入 ${x}、${y} 万元，此后无现金流。年折现率 ${r}%，NPV 是多少？`,-a+x/(1+r/100)+y/(1+r/100)**2,"万元",`NPV = −${a} + ${x} ÷ ${1+r/100} + ${y} ÷ ${1+r/100}²。两个年末的现金流分别折现。`);
+    },
+    () => {
+      const rent=integer(4,16),flow=integer(35,80),cost=integer(1,9);
+      return calc([cost,flow,rent],`已有 ${cost} 万元调研费无法收回。项目首年税后经营现金流为 ${flow} 万元，需占用本可年租 ${rent} 万元的空仓库。租金税率 25%，首年增量现金流是多少？`,flow-0.75*rent,"万元",`调研费是沉没成本。扣除放弃出租的税后租金，即 ${flow} − ${rent} × 75%。`);
+    },
+    () => {
+      const book=integer(1,5)*2,sale=integer(6,12)*2,w=integer(10,30);
+      return calc([sale,book,w],`项目期末设备以 ${sale} 万元卖出，计税账面价值 ${book} 万元，所得税率 25%，另全额收回营运资本 ${w} 万元。两项合计增加多少现金？`,sale-(sale-book)*0.25+w,"万元",`出售所得中仅增值部分纳税。净流入 = ${sale} − (${sale} − ${book}) × 25% + ${w}。`);
+    },
+    choice("项目现金流先负后正，只有一次符号变化。若项目独立且无资本约束，哪个条件对应 NPV 为正？","IRR 高于匹配风险的资本成本","常规项目的 NPV 随折现率上升而下降。使 NPV 恰好为零的折现率就是 IRR。","IRR 高于零","IRR 低于资本成本","只要会计利润为正"));
+  add(2,"val","公司估值 · DCF 与资本结构",
+    () => {
+      const e=integer(12,35)*10,d=integer(3,12)*10,c=integer(1,10)*5,shares=integer(2,12);
+      return calc([e,d,c,shares],`企业价值 ${e} 亿元，有息债务 ${d} 亿元，多余现金 ${c} 亿元，无其他调整项，总股本 ${shares} 亿股。每股股权价值是多少？`,(e-d+c)/shares,"元",`先得到股权价值 ${e} − ${d} + ${c} 亿元，再除以 ${shares} 亿股。`);
+    },
+    () => {
+      const d=pick(20,30,40,50,60),e=integer(9,16),r=integer(3,7);
+      return calc([d,e,r],`债务占资本市值的 ${d}%，其余为普通股。股权成本 ${e}%，税前债务成本 ${r}%，所得税率 25%，利息可全额抵税。WACC 是多少？`,(100-d)*e/100+d*r*0.75/100,"%",`WACC = ${100-d}% × ${e}% + ${d}% × ${r}% × 75%。`);
+    },
+    () => {
+      const f=integer(8,30),g=integer(1,4),r=integer(7,12);
+      return calc([f,g,r],`公司从下一年进入稳定期，下一年末 FCFF 为 ${f} 亿元，永续增长率为 ${g}%，WACC 为 ${r}%。稳定期现金流在今天的价值是多少？`,100*f/(r-g),"亿元",`永续增长模型使用下一期现金流。价值 = ${f} ÷ (${r}% − ${g}%)。`);
+    },
+    choice("使用 FCFE 预测股东能拿到的现金流，折现率应选哪一个？","股权资本成本","FCFE 已计入债务现金流，应与股权所承担的风险匹配。","税前债务成本","税后债务成本","WACC"));
+  add(2,"c11","金融学理论 · 货币时间价值",
+    ...[1,2,3,4].map(type=>()=>{
+      const f=integer(5,25)*10,n=integer(2,6),r=integer(2,10),a=1+r/100;
+      if(type===1)return calc([n,f,r],`${n} 年后收到 ${f} 万元，年折现率 ${r}%，今天的现值是多少？`,f/a**n,"万元",`一次性终值折现 ${n} 期，计算 ${f} ÷ ${a}^${n}。`);
+      if(type===2)return calc([n,f,r],`今天存入 ${f} 万元，年利率 ${r}%，按年复利，${n} 年后的本息是多少？`,f*a**n,"万元",`终值 = ${f} × ${a}^${n}。`);
+      if(type===3)return calc([n,f,r],`从一年后起连续 ${n} 年，每年末收到 ${f} 万元。年折现率 ${r}%，今天这笔年金价值多少？`,f*(1-a**(-n))/(r/100),"万元",`普通年金现值 = ${f} × (1 − ${a}^(-${n})) ÷ ${r}%。`);
+      return calc([n,f,r],`从一年后开始，每年末永久收到 ${f} 万元，年折现率 ${r}%。现值是多少？`,100*f/r,"万元",`等额永续年金现值 = ${f} ÷ ${r}%。`);
+    }));
+  add(2,"c15","金融职业道德 · 利益冲突",
+    choice("评审对象是你的亲属持股的企业，制度要求关联人员回避。首先应如何处理？","申报关联关系并退出相关评审","披露和回避是两项不同的义务，应保留记录并由独立人员接手。","口头披露后继续投票","只在投票后告知","让同事代投自己的意见"),
+    oral("客户要求你把一份尚未公开的盈利预警发给他。你会怎么处理？","停止传递，识别信息来源及保密义务，按机构流程咨询合规并记录。涉及重大非公开信息时，避免据此交易或建议交易。"),
+    oral("承销团队要求你删除研究报告的下行情景。如何保护研究独立性？","按证据复核情景和假设，保留合理的风险披露，记录干预并按流程上报。区分事实校对和结论干预。"),
+    oral("客户只想看表现最好的三只产品。怎样避免业绩展示误导？","说明筛选条件、样本范围和比较期，展示同类完整分布，统一扣费口径并披露回撤与风险。"));
+  add(2,"c13","创新金融 · 赎回与流动性",
+    () => {
+      const a=integer(2,8),b=integer(5,15),r=integer(25,55);
+      return calc([r,a,b],`某平台当天面临 ${r} 万元赎回，可动用现金 ${a} 万元，可当天变现的资产净额 ${b} 万元，且无其他资金来源。当天缺口是多少？`,r-a-b,"万元",`当日缺口 = ${r} − ${a} − ${b}。按实际到账日计算可用资金。`);
+    },
+    oral("底层资产锁定三年，平台却提供每日退出。沿着资金流，应核对哪些安排？","核对赎回条款、二级转让、备付资金、授信可用性和到期结构。模拟集中退出，再确认折价与损失由谁承担。"),
+    choice("发生集中赎回时，哪一项可按全额计入当日确定可用资金？","未受限且可立即划付的账户现金","按可支配性和到账时间计算，预计回款和未生效授信都存在不确定性。","月底预计收到的利息","待审批的流动性授信","尚未找到对手方的转让报价"));
+}
+function industry(bank){
+  const {add, pick, integer, calc, choice, oral} = bank;
+  add(3,"c21","锂电研究 · 量价与毛利",
+    () => {
+      const v=integer(5,40),p=integer(5,30);
+      return calc([v,p],`某电池材料销量同比增长 ${v}%，平均不含税售价下降 ${p}%。收入同比变化多少？下降填负数。`,v-p-v*p/100,"%",`收入 = 销量 × 单价。同比变化率 = (1 + ${v}%) × (1 − ${p}%) − 1。不能漏掉量价交叉项。`);
+    },
+    () => {
+      const p=integer(6,15),c=p-integer(1,4),v=integer(2,12);
+      return calc([v,p,c],`电解液添加剂销量 ${v} 万吨，不含税均价 ${p} 万元/吨，单位成本 ${c} 万元/吨。毛利总额是多少？`,v*(p-c),"亿元",`吨毛利 ${p-c} 万元，乘以 ${v} 万吨。万吨与万元/吨相乘，结果为亿元。`);
+    },
+    () => {
+      const v=integer(12,35),s=integer(5,15),c=integer(40,80);
+      return calc([v,s,c],`基期每吨售价 100 元、成本 ${c} 元。下期销量增长 ${v}%，售价下降 ${s}%，单位成本不变。毛利总额同比变化多少？`,100*((1+v/100)*(100-s-c)/(100-c)-1),"%",`先比较吨毛利，再乘销量倍数。毛利增速 = (1 + ${v}%) × (${100-s} − ${c}) ÷ (100 − ${c}) − 1。`);
+    },
+    () => {
+      const d=integer(6,35);
+      return calc([d],`单价同比下降 ${d}%，若收入要保持不变，销量需同比增长多少？`,100*d/(100-d),"%",`令新旧收入相等，销量增速 = 1 ÷ (1 − ${d}%) − 1。`);
+    },
+    oral("生产企业公布年度出货目标上调，能否等比例上调当年利润？","拆分交付、验收、收入确认和库存。用单吨毛利、费用、爬坡损失做敏感性分析，注明目标与实际出货的区别。"));
+  add(3,"c14","中国实体经济 · 装机与库存",
+    () => {
+      const a=integer(40,90),b=integer(8,20),c=integer(4,15),d=integer(1,12);
+      return calc([a,b,c,d],`同一批动力电池出货 ${a+b+c+d} GWh，其中 ${a} GWh 已在国内装车，${b} GWh 已出口，${c} GWh 在途。其余全部在经销商仓库，是多少？`,d,"GWh",`分项互斥时才能直接相减。库存 = ${a+b+c+d} − ${a} − ${b} − ${c}。`);
+    },
+    () => {
+      const a=integer(10,55),b=integer(35,80);
+      return calc([a,b],`某月 ${a} 万辆新能源车完成装车，平均每车带电 ${b} kWh。合计装机量是多少？`,a*b/100,"GWh",`1 GWh = 100 万 kWh。${a} 万辆 × ${b} kWh/辆，再除以 100 万。`);
+    },
+    choice("统计表中电池企业出货量超过国内装车量，第一步应如何处理？","核对出口、用途、时间和统计边界","出货和装车所在的环节不一样。核对在途、其他用途和时间差后才能估算库存。","全部确认为渠道库存","全部归为出口","将差额计入本月装车量"));
+  add(3,"c3","宏观经济金融分析 · 利率传导",
+    () => {
+      const a=pick(10,15,20,25,35,50),b=integer(8,60);
+      return calc([a,b],`企业融资利率等于基准利率加信用利差。基准下降 ${a} bp，信用利差扩大 ${b} bp。融资利率净变动多少？下降填负数。`,b-a,"bp",`基准和利差用同一单位相加，变动 = −${a} + ${b}。`,0);
+    },
+    () => {
+      const a=integer(1,12),b=integer(10,50);
+      return calc([a,b],`${a} 亿元浮息贷款立即重定价，全年利率下降 ${b} bp，本金不变。未来一年节省多少利息？`,a*b,"万元",`1 亿元 = 10000 万元，1 bp = 万分之一。利息减少 ${a} × 10000 × ${b}/10000 万元。`);
+    },
+    oral("政策利率下降后，为什么电池厂的资本开支可能没有增加？","依次检查基准利率传导、信用利差、授信额度和项目预期回报，还要核对产能利用率、订单和投资时滞。"));
+  add(3,"c4","金融实务课堂 VI · 投资决策复盘",
+    oral("嘉宾说自己避开了一次大跌。怎样追问才能区分研究能力和运气？","追问事前判断时间、可用证据、回避规则和反例，对照同期所有被否决项目与可投资基准。"),
+    oral("基金只展示赚钱的项目。请设计能检验其投资流程的样本。","纳入所有通过、否决和已退出项目，保留决策时版本，统一持有期和风险基准，单列无法观察的样本。"),
+    choice("复盘去年某次投资决策，哪项最适合验证当时确实实施了风险控制？","投决前带时间戳的风险限额和执行记录","复盘需要可追溯的事前规则及执行证据，事后结果不能替代过程记录。","年末净值创新高","事后访谈提到看到了风险","获奖材料中的收益排名"));
+  add(3,"c16","中国式现代化 · 地区指标分析",
+    () => {
+      const a=integer(2,10),b=integer(1,6);
+      return calc([a,b],`某地区实际经济总量上升 ${a}%，人口增长 ${b}%。人均实际产出同比变化多少？`,100*((100+a)/(100+b)-1),"%",`人均实际产出增速 = (1 + ${a}%) ÷ (1 + ${b}%) − 1。总量已按不变价计算。`);
+    },
+    () => {
+      const y=integer(3,12),p=integer(1,6);
+      return calc([y,p],`某地名义产出增长 ${y}%，对应产出平减指数上涨 ${p}%。实际产出增速是多少？`,100*((100+y)/(100+p)-1),"%",`用名义产出指数除以价格指数，计算 (1 + ${y}%) ÷ (1 + ${p}%) − 1。`);
+    },
+    oral("比较两个地区的绿色发展目标完成度，如何避免只看目标值？","核对基期、考核周期、统计边界与实际观测，区分总量、强度和人均指标，说明产业转移对结果的影响。"));
+  add(3,"c19","机构化买方 · 基金业绩归因",
+    () => {
+      const a=integer(20,60),b=integer(2,10),c=integer(1,8);
+      return calc([a,b,c],`基金期初规模 ${a} 亿元，期末 ${a+b+c} 亿元。净申购 ${b} 亿元，无分红和其他调整。投资损益金额是多少？`,c,"亿元",`期末规模减期初规模，再扣净申购。资金进出时点影响收益率，还需另行核对。`);
+    },
+    oral("产业基金说投后赋能提高了企业营收。你会向企业和基金分别追问哪些证据？","向基金核对支持内容和发生时间，向企业核实客户来源、增量订单及回款。比较未获支持的可比企业，控制行业景气和选择偏差。"),
+    oral("两只基金成立年份不同，一只主要是未退出项目。如何比较投资表现？","匹配策略与年份，拆开已分配金额和剩余净值。结合 DPI、TVPI、现金流时点、估值政策和减值记录。"));
+}
+function dataScience(bank){
+  const {add, pick, integer, calc, choice, oral} = bank;
+  add(4,"c6","Python · 行情整理与收益率",
+    choice("df 已按股票和日期升序排列，每只股票每天一条记录，价格无缺失。哪段代码能计算各股相对上一条记录的简单收益率？","df.groupby('股票')['收盘价'].pct_change()","分组后再求变化率，每只股票的首行没有前值，结果应为空。","df['收盘价'].pct_change()","df.groupby('日期')['收盘价'].pct_change()","df.groupby('股票')['收盘价'].diff()"),
+    choice("左右表按「股票、日期」合并，每边每个键都只允许出现一次。pandas.merge 应用哪个参数主动验证？","validate='one_to_one'","one_to_one 会检查两边键的唯一性。只做 inner join 无法防止重复键产生多行。","how='inner'","validate='many_to_many'","sort=True"),
+    () => {
+      const n=integer(2,8),m=integer(2,7);
+      return calc([n,m],`左表中唯一的键值重复 ${n} 行，右表同一键值重复 ${m} 行。用 pandas 按这个键做 inner merge，会得到多少行？`,n*m,"行",`多对多匹配会取笛卡尔积，产生 ${n} × ${m} 行。`,0);
+    },
+    choice("清洗价格序列时，哪种操作会把未来的已知报价填回更早的缺失日期？日期已升序。","price.bfill()","bfill 使用缺失位置之后的有效值。在历史回测里，这可能造成前视偏差。","price.ffill()","price.shift(1)","price.diff()"),
+    oral("以股票代码和自然日为键，如何检查两张行情表合并后多出了行？","合并前分别对键做 duplicated 检查并核实频率，合并时指定 validate，必要时用 indicator 定位未匹配记录。"));
+  add(4,"did","金融数据分析 · DID 与因果识别",
+    () => {
+      const a=integer(10,25),b=integer(4,15),c=integer(9,22),d=integer(1,10);
+      return calc([a,b,c,d],`政策前后处理组平均换手率从 ${a}% 变为 ${a+b}%，对照组从 ${c}% 变为 ${c+d}%。DID 估计值为多少个百分点？`,b-d,"个百分点",`先求各组前后差，再做组间差。(${a+b} − ${a}) − (${c+d} − ${c})。`);
+    },
+    choice("标准双重差分的平行趋势假设具体指什么？","没有干预时，两组结果变量的平均变化趋势相同","它约束的是未接受处理时的反事实趋势，允许初始水平不同。","两组政策前均值完全一样","政策后两组结果相同","两组每期样本数一样"),
+    oral("政策前的事件研究系数都不显著，能否确认平行趋势一定成立？","不能。检查置信区间和检验功效、趋势图、提前反应与同期冲击。不显著可能来自样本不足。"),
+    oral("两融标的扩容后，处理组流动性上升。为什么成交活跃度筛选会影响因果解释？","若入选依据与未来趋势相关，组间走势可能原本就不同。核对筛选规则、构造可比对照，检验政策前趋势和同期其他变化。"));
+  add(4,"ts","金融数据分析 · 时间序列与波动率",
+    () => {
+      const a=integer(1,6),b=integer(1,6),c=integer(1,6);
+      return calc([a,b,c],`某日三段对数收益率为 ${a}%、−${b}%、${c}%。按平方和开根号计算当日实现波动率，不年化。`,Math.hypot(a,b,c),"%",`实现方差是对数收益率平方和。用百分数计算为 √(${a}² + ${b}² + ${c}²)。`);
+    },
+    () => {
+      const a=integer(2,8),b=integer(2,6);
+      return calc([a,b],`GARCH(1,1) 模型中，下一期方差为 0.2 + 0.1 × 本期残差平方 + 0.8 × 本期方差。残差为 −${a}，本期方差为 ${b}，下一期方差是多少？`,0.2+0.1*a*a+0.8*b,"",`代入 0.2 + 0.1 × ${a}² + 0.8 × ${b}。目标是方差，无需开方。`);
+    },
+    choice("在 t 日收盘后预测 t+1 日方差，GARCH 和滚动方差的样本外比较应如何设置？","同一预测日、信息截止点、目标与损失函数","用同样的可用信息对齐预测期和实现期，逐日比较。","用全样本拟合后回算两者历史误差","两个模型各挑最好的测试年份","将日方差直接与年化波动率比较"),
+    oral("一列价格明显呈趋势，怎样判断能否直接用它估计平稳 AR 模型？","先检查趋势、结构突变和自相关。结合单位根与平稳性检验，必要时用对数差分或去趋势，再检查残差。"));
+  add(4,"c8","信用交易实务 · 担保品评估",
+    () => {
+      const a=integer(12,45),b=pick(40,50,60,65,70,75);
+      return calc([a,b],`练习假设某证券市值 ${a} 万元，保证金折算率为 ${b}%，可折算的保证金金额是多少？`,a*b/100,"万元",`可折算金额 = 市值 × 折算率 = ${a} × ${b}%。`);
+    },
+    () => {
+      const a=integer(20,60),d=integer(10,25),s=integer(3,12);
+      return calc([s,a,d],`简化账户中有现金 ${s} 万元，担保证券市值 ${a} 万元，负债总额 ${d} 万元。按总资产除以总负债计算维持担保比例。`,100*(s+a)/d,"%",`按题设用 (${s} + ${a}) ÷ ${d} × 100%，不要套入初始保证金折算率。`);
+    },
+    oral("两只股票历史波动率相同，能否给出相同的担保品折算率？","还要评估流动性、集中度、停牌和跳空风险，以及压力情景下的变现折价和处置时间。"));
+  add(4,"c18","DolphinDB · 分钟行情",
+    choice("只计算日内分钟收益率，先按时间排序，还需要按哪些键分组后取前值？","证券代码和交易日","分组切断跨证券和跨交易日的前值传递，避免隔夜收益进入日内序列。","只按交易日","只按证券代码","只按分钟序号"),
+    () => {
+      const a=integer(12,60),b=integer(2,8);
+      return calc([a,b],`一只股票有 ${b} 个交易日，每天 ${a} 条有效价格。按日单独计算相邻收益，不计算隔夜收益，共有几条有效收益？`,(a-1)*b,"条",`每组首行缺少日内前值，因此共 ${b} × (${a} − 1) 条。`,0);
+    },
+    oral("分钟行情某一时点出现两条记录。怎样判断应该聚合还是去重？","核对时间戳精度、证券代码、交易所和成交序号，区分重复传输与真实多笔成交，再按既定规则计算分钟末价或成交量。"));
+
+  add(5,"c7","股票预测 · 样本外验证",
+    choice("预测下月收益率，需要做标准化。怎样避免未来信息进入历史特征？","在每个训练窗口拟合参数，再变换验证集","均值和标准差也是数据估计出来的参数，不能在训练时使用未来样本。","全样本统一标准化后再切分","用测试集均值调整训练集","把未来一个月的收益也用作特征"),
+    choice("模型反复根据最终测试集表现选择树深，最后公布测试分数。主要问题是什么？","测试集参与了选参，结果可能偏乐观","验证集用于选参，保留独立且时间更晚的测试段作最终评估。","树深只能等于 1","时间切分一定低估表现","测试集一定比训练集大"),
+    choice("用财报预测股价时，哪一个时间点决定财报数据首次能被策略使用？","公开披露后首个可交易时点","报告期末并不意味着市场已经获得财报。还需处理盘后公告、交易制度和历史修订。","财报覆盖期的第一天","会计期末收盘时","数据供应商最新修订日之前的任意日期"),
+    oral("标签是未来 20 个交易日收益，验证集从日期 T 开始。训练集尾部有哪些样本应排除？","排除预测窗口进入验证集、使训练时点仍无法观察完整标签的样本。按标签结束日核对，可留出隔离期。"),
+    oral("将新闻转成 TF-IDF 特征时，在切分前使用全部文本建立词典，会怎样？","未来词汇与文档频率进入早期特征。每轮只在训练期拟合词典和 IDF，再用于对应的验证期。"));
+  add(5,"ml","机器学习 · 分类与模型评估",
+    ...["精确率","召回率","F1 分数"].map((metric,k)=>()=>{
+      const tp=integer(12,46),fp=integer(3,15),fn=integer(4,21);
+      return calc([tp,fp,fn],`预测股票上涨的模型中，正确预测上涨 ${tp} 次、误报上涨 ${fp} 次、漏报上涨 ${fn} 次。以上涨为正类，用百分数表示${metric}。`,100*[tp/(tp+fp),tp/(tp+fn),2*tp/(2*tp+fp+fn)][k],"%",["精确率 = TP ÷ (TP + FP)。分母是预测上涨次数。","召回率 = TP ÷ (TP + FN)。分母是实际上涨次数。","F1 = 2TP ÷ (2TP + FP + FN)。"][k]);
+    }),
+    choice("正类占比 1%，模型把所有样本都预测成负类。以下哪个判断正确？","准确率 99%，正类召回率为 0","模型没有识别任何正类，单看准确率无法评估这类任务。","准确率 1%，召回率 100%","准确率和召回率均为 99%","准确率为 0"));
+  add(5,"c12","金融科技导论 · 开放银行",
+    choice("客户撤回了交易流水读取授权，哪项最能验证撤回已生效？","检查撤回后的授权状态和访问日志，确认相关请求不再取得流水","核对权限状态、实际数据访问结果与审计记录。历史数据的处置应按适用规则另行核实。","界面上不再显示授权按钮","客户退出了手机银行","合作方更改了品牌名称"),
+    oral("理财平台只需要验证客户是否满足某一收入门槛，如何减少收集的敏感信息？","在目的明确且获得适当授权的前提下，优先返回是否达标的结果，限制范围和留存期限，提供撤回入口与审计记录。"),
+    oral("第三方服务商希望把原先用于账单分析的数据用于营销，你会核对哪些事项？","核对原授权目的、范围和有效期，评估新目的的合法依据与单独授权需求，检查拒绝、撤回和删除机制。"));
+  add(5,"c17","当代科技 · 自动化与就业",
+    () => {
+      const a=integer(10,40),b=integer(5,35);
+      return calc([a,b],`银行单笔业务所需工时减少 ${a}%，同期业务量增加 ${b}%。总工时同比变化多少？减少填负数。`,b-a-a*b/100,"%",`总工时 = 单笔工时 × 业务量。变化率 = (1 − ${a}%) × (1 + ${b}%) − 1。`);
+    },
+    oral("研究团队上线自动摘要后，能否靠节省的时间推断分析师岗位净减少？","按搜集、核验、判断和沟通拆分任务，分析新增审核、覆盖扩张和工作量重分配，再观察人员与工时。"),
+    oral("设计一个指标，判断自动化是否真正提高了合规审核效率。","比较同等质量要求下每工时完成的案件数，同时监测误判率、漏判率和二次复核时间，控制案件难度。"));
+}
+function professional(bank,interviews,optics){
+  const {add, pick, integer, calc, oral} = bank;
+  const rubric = {
+    "投行":"先给判断，说明交易或融资背景、关键口径与核查材料，补充一项可能改变结论的风险。",
+    "行研":"先给结论，再讲核心变量、可验证的数据和估值影响。最后指出一条可以证伪观点的证据。",
+    "咨询":"明确目标和约束，拆成可量化的因素，说明优先验证哪项假设，再给行动建议和风险。",
+    "技术":"说清输入和目标、实现思路、对照基准与评估指标。补充边界情况及性能取舍。",
+    "量化":"说明信号与经济逻辑、时间切分、交易成本和样本外表现，核对信息可用时间。",
+    "一级投资":"从客户需求、壁垒、市场空间和单位经济性讲到估值与退出，说明尽调中最想查的证据。",
+    "产品":"明确用户场景和痛点，解释功能取舍，给出核心指标、实验设计和副作用。"
+  };
+  for(const [id,company,role,sector,area,questions] of interviews){
+    const items=questions.map((q,idx)=>{
+      let tip=rubric[area] || "开头直接回答问题，再用一项具体事实或数据支撑。说明自己做了什么、结果如何，以及适用条件。";
+      if(/自我介绍|introduce yourself|your background|resume|简历|讲一段|实习经历/i.test(q))tip="用一分钟说清目标岗位、最相关的两段经历和可核实的个人贡献。最后把优势落到岗位的具体任务。";
+      else if(/为什么(选择|想|投|来|做)|why (us|this|ubs|do you|our)|职业规划/i.test(q))tip="给出具体动机，联系岗位的真实工作与一段亲身经历，说明你的贡献和长期取舍。避免只谈平台名气。";
+      else if(/机会成本/.test(q))tip="给出定义，再举互斥选择的例子。机会成本是被放弃的最佳可行备选项的价值。区分沉没成本。";
+      else if(/折旧增加|increase in depreciation/i.test(q))tip="假设折旧可当期抵税，增加额为 D，边际税率为 t。净利润减少 D×(1−t)，经营现金流增加 D×t。现金增加 D×t，固定资产净额减少 D，留存收益减少 D×(1−t)，两边平衡。";
+      else if(/WACC/i.test(q))tip="以市值为权重，WACC = E/(D+E) × 股权成本 + D/(D+E) × 税前债务成本 × (1−税率)。说明估值币种、期限、目标杠杆、可比公司的风险和利息抵税条件。";
+      else if(/股.*定价|估值模型|DCF|相对估值/.test(q))tip="确定估值时点，拆分量价、利润率和再投资，用 WACC 折现 FCFF 与终值，再从企业价值扣净债务等调整为股权价值。用同口径可比倍数交叉验证。";
+      else if(/勾稽/.test(q))tip="从净利润走到留存收益和经营现金流，再用折旧、资本开支解释固定资产变化。将现金流量表的现金净增额与资产负债表期末余额变动核对。";
+      else if(/ROE/.test(q))tip="拆开净利率、周转率和权益乘数。核对杠杆、一次性利润、权益基数、盈利持续性和股权成本。股价绝对值还受总股数影响，先界定低估的标准。";
+      else if(/投前估值 50/.test(q))tip="按 50 亿投前估值增资 50 亿，投后估值 100 亿。若老股交易按增资前股本计，买入旧股的 50%，稀释后占 25%。合计持股 75%，投资成本 62.5 亿。需先确认老股比例的分母。";
+      else if(/支出法/.test(q))tip="按支出法，GDP = 最终消费支出 + 资本形成总额 + 货物和服务净出口。注意存货变动和进口扣除，避免重复计入中间品。";
+      else if(/黄金|白银|避险逻辑/.test(q))tip="区分实际利率、美元、避险需求和央行购金，说明各因素的影响期限。讨论白银时另加工业需求。检验共涨时先看是否有共同的流动性驱动。";
+      else if(/列满秩|多重共线性|高度相关/.test(q))tip="完全共线使线性回归系数无法唯一识别，高度相关会抬高估计方差。区分解释和预测目标，再考虑删减、合成、正则化和样本外验证。";
+      else if(/虚拟变量/.test(q))tip="有截距项时，K 个互斥类别一般用 K−1 个指示变量。省略一类作为基准，说明相对该类的系数含义。";
+      else if(/标准化/.test(q))tip="树模型的阈值按排序切分，通常较少依赖尺度。神经网络的梯度优化受尺度影响，通常在训练集拟合标准化后再变换验证集。";
+      else if(/云计算三层/.test(q))tip="从 IaaS、PaaS 和 SaaS 分别举例，交代客户与服务商各自负责哪些资源，以及每层的计费方式。";
+      else if(/LoRA 可训练参数/.test(q))tip="输入维度 d_in、输出维度 d_out、秩 r 的一层，新增参数量为 r × (d_in + d_out)。按实际注入的投影矩阵及层数求和。";
+      else if(/缺失值/.test(q))tip="先判断缺失机制与数据可用时间，训练期拟合填补规则，必要时加入缺失标记。一般神经网络直接接收 NaN 会传播异常值，需预处理或专门的掩码机制。";
+      else if(/出勤|offer|时间冲突/.test(q))tip="说明真实可用的日期、每周天数、最早入职日与可能的冲突，讲清如何提前沟通和协调交接。";
+      else if(/想问面试官/.test(q))tip="围绕入职初期的交付标准、项目分工或培养机制提出具体问题，避免重复询问已明确介绍的内容。";
+      const prior=({"dec43-3":"沿用你推荐的股票。","dec72-2":"Use the company from your investment example.","dec72-3":"Use the company from your investment example.","dec70-1":"选取你此前写过报告的一家公司。","dec44-3":"继续分析某地婚庆服装市场。","dec39-2":"以美国科技公司的 AI 资本开支为例。","dec74-6":"以一家消费电子公司的 DCF 为例。"})[id+"-"+idx];
+      return oral(prior?prior+"\n"+q:q,tip,"面试自评");
+    });
+    const module=add(6,"job-"+id,company+" · "+role,...items);
+    module.category=sector==="券商" ? sector+" · "+area : sector;
+  }
+  for (const [area,title,key,main,q1,q2,logic,check,task] of optics) {
+    const context={
+      "CAPEX":"假设云厂商宣布上调资本开支。","网络":"某集群新增加速器。","建设":"以 V2 记录的微软 Vision Park 项目为例。","地图":"以 AWS 宾州三个园区的用电协议为例。",
+      "框架":"基期为 400 条双端 800G 链路。新 1.6T 模块价格为原来的 1.6 倍，供应份额不变。","设备":"从光模块交付量反推设备需求。","硅光":"讨论硅光和 CPO 的量产验证。",
+      "飞速":"复盘飞速创新的企业端增长来源。","光迅":"旧稿中 2026、2027 年收入预测为 181.75、423.62 亿元，归母净利润为 24.07、67.15 亿元。",
+      "太辰光":"旧稿中 26Q3 收入同比增长 161.06%，利润增速落后。","致尚":"旧稿把 MPO 纳入近期预测，可拆卸 FAU 放在中期情景。","羲禾":"旧稿列示 400G、800G、1.6T 收入分别是 3.74、0.92、1.03 亿元。"
+    }[key];
+    const items=[oral(main,logic+"\n"+check,"报告答辩"),...[q1,q2,task].map((q,j)=>oral(context+"\n"+q,logic+"\n"+check,j<2?"报告追问":"报告复盘"))];
+    if(key==="框架")items.unshift(()=>{
+      const n=integer(10,60)*10,m=integer(12,18)/10;
+      return calc([n,m],`把 ${n} 条双端 800G 光链路升级为 1.6T，总带宽不变，每端一只模块。1.6T 模块单价是原来的 ${m} 倍，份额不变。供应商收入同比变化多少？`,(m/2-1)*100,"%",`链路和模块数量均减半，收入倍数为 0.5 × ${m}。`);
+    });
+    if(key==="地图")items.unshift(()=>{
+      const n=integer(8,30)*10,p=pick(1.2,1.25,1.4,1.5),r=pick(40,50,60,80);
+      return calc([n,p,r],`园区规划总输入功率 ${n} MW，实际已启用 ${r}%，PUE 为 ${p}。可用 IT 负载上限是多少？`,n*r/100/p,"MW",`可用 IT 功率 = 已启用输入功率 ÷ PUE = ${n} × ${r}% ÷ ${p}。`);
+    });
+    if(key==="设备")items.unshift(()=>{
+      const n=integer(30,160),p=pick(80,85,90,95),s=pick(35,40,50,60);
+      return calc([n,p,s],`需要年交付 ${n} 万只合格模块，良率 ${p}%，每件投入测试一次。每台每小时测 ${s} 只，年有效工时 4000 小时。最少需要多少台设备？`,Math.ceil(n*1e6/(p*s*4000)),"台",`设备数向上取整。年投料量 ${n} 万 ÷ ${p}%，再除以单台年测试量 ${s} × 4000。`,0);
+    });
+    const module=add(7,"optic-"+key,title,...items);
+    module.category=area;
+  }
+}
+const interviews=[["dec38","中金公司","ECM 股本业务","券商","投行",["Please introduce yourself.","你如何看待二级市场？","年初的 A 股、美股和港股有哪些区别？","如何给一只股票定价？"]],["dec53","中金公司","大宗商品研究","券商","行研",["一面：黄金的短期和长期投资逻辑分别是什么？","总量研究和个股研究的框架有何不同？与你的规划相符吗？","二面：你看好黄金的逻辑是什么？白银呢？","美股七巨头和黄金同时上涨，与避险逻辑矛盾吗？","你用什么软件做过哪些回归？","三面：Please introduce yourself.","举例说明你如何估值。相对估值和 DCF 的结果接近吗？","看好的行业有哪些风险？"]],["dec97","中金公司","投行 IB","券商","投行",["为什么想做投行？","存货用净额法还是余额法？","Tell me about your university life.","如何判断客户和标的公司的绑定深度？","如何研究一个行业？","为什么之前的项目两个月就通过了立项和投决？"]],["dec98","中金公司","首席经济学家办公室","券商","行研",["讲一项你做过的宏观研究。","事件已经公开了，你的预期差在哪里？","为什么想做宏观研究？","你的职业路径如何规划？"]],["dec9","华泰证券","计算机行研","券商","行研",["之前为什么做化工？","讲讲你做过的首次覆盖报告。","你对计算机组日常工作和当前 AI 发展怎么看？","如果发 offer，你不来的概率有多大？"]],["dec66","华泰证券","总量研究","券商","行研",["介绍一份你做过的投资报告。","选一件今年的宏观经济事件，谈谈你的看法。","你有什么想问面试官的？"]],["dec86","华泰证券","宏观研究","券商","行研",["过往研究中你负责哪些部分，结论是什么？","为什么对宏观研究感兴趣？","平时如何跟踪宏观数据？最关注哪些指标？"]],["dec43","高盛 GS","股票研究 · 中英双语","外资投行","行研",["Tell me about yourself.","Why equity research?","推荐一只股票，拆解收入、市场空间和增长驱动。","它的护城河是什么？为什么选这个市盈率？","ROE 高但股价低，有哪些原因？","说说上段实习中的三个不足。","你更倾向买方还是卖方？"]],["dec72","高盛 GS","GIR · 全英文","外资投行","行研",["Why Goldman Sachs and why equity research?","Tell me about an equity investment. How did you find it and what was your return?","Walk me through revenue, costs and profit. What has changed since then?","The stock was already expensive. Why was it still a good investment?","Walk me through a 100 increase in depreciation across the three statements.","How do you calculate WACC?"]],["dec29","申万宏源","债券承销","券商","投行",["为什么想做债？","三张财务报表有哪些勾稽关系？","折旧增加对三张表逐项有什么影响？","能否保证每天出勤并接受高强度工作？"]],["dec70","申万宏源","策略研究","券商","行研",["讲讲之前做过的行业或公司报告。","这家公司当时估值为什么那么高？","策略研究是做什么的？","介绍一个独立科研项目。","在小区楼下开奶茶店，你会考虑哪些因素？"]],["dec20","中信","投行 IB","券商","投行",["介绍之前的实习经历。","三张报表如何勾稽？","IPO 流程有哪些环节？","科创板上市标准有哪些？","如何理解部门的工作？"]],["dec145","中信","债券承销","券商","投行",["为什么想做债券承销？","交易所公司债和银行间债券有哪些区别？","一只债从申报到发行有哪些步骤？","你完整读过募集说明书吗？","如何看近期债券市场？"]],["dec76","快手","AI 全栈 · 二面","互联网","技术",["实习中如何分析性能并归因性能提升？","你的代码智能体为什么采用这种架构？","长短期记忆分别怎么做？","如何定义权限沙箱的边界？","如何设计技能和系统提示词？","多个智能体如何协调？"]],["dec150","快手","增长产品","互联网","产品",["做过哪些增长类产品？","类似蚂蚁种树的产品如何盈利？","你对渠道管理有哪些想法？"]],["dec58","美团","AI 产品","互联网","产品",["介绍专业项目的技术和产品功能。","作为产品运营助理，如何用文案、视频和活动从零起步？","放大规模时看哪些指标？如何留住客户？","你怎么理解产品与运营？","用过哪些 AI 工具写文案？"]],["dec106","美团","龙珠投资","互联网","一级投资",["结合消费科技介绍自己。","为什么 RISC-V 适配 AI 时代？如何缓解带宽问题？","投前估值 50 亿，增资 50 亿，同时按投前 25 亿受让 12.5 亿老股。投后估值和投资成本怎么算？","折旧增加 100，税率 40%，对三张表有什么影响？","估算电动摩托车市场规模。","如何比较 Kimi 和海外模型？你怎么用智能体辅助工作？"]],["dec64","字节跳动","生活服务 · 经营分析","互联网","商业分析",["如何理解生活服务业务？","你平时用什么团购平台？为什么不用抖音团购？","之前如何做收入拆解和异动归因？","平时如何用 AI 分析问题？"]],["dec147","字节跳动","互金产品","互联网","产品",["没有互联网经历，为什么想转产品？","你如何理解消费贷和先买后付？","如何把语言和法律知识迁移到产品工作中？","如何协调职业规划和时间冲突？"]],["dec41","百度","大模型战略规划","互联网","战略",["你对 AI 基础设施有哪些了解？","云计算三层架构是什么？","你对阿里云、火山引擎和腾讯云有哪些了解？","未来想做金融还是互联网？"]],["dec44","波士顿咨询 BCG","咨询案例","咨询","咨询",["过往最困难的经历是什么？讲清背景和你的行动。","与客户沟通最重要的是什么？","估算某地婚庆服装收入。","除了基础假设，还有哪些因素影响收入？业务风险有哪些？"]],["dec123","大族数控","大模型后训练","实体企业","技术",["为什么这样划分数据集？","为什么把 LoRA 注入 KV 层？做过消融实验吗？","如何推算 LoRA 可训练参数量？","训练耗时多久？还了解哪些微调方法？","尝试过用智能体自动做特征工程吗？","通用智能体有哪些核心模块？","后训练全流程有哪些环节？"]],["dec125","富国基金","银行渠道销售","公募基金","销售",["为什么从研究转销售？","如何理解公募基金销售？","介绍你的行研经历。","一周可以出勤几天？"]],["dec39","国联民生","海外研究","券商","行研",["研究过哪些科技行业？框架是什么？","如何看美国科技巨头持续增加 AI 资本开支？","如何衡量投资回报？","AI 产业链上下游如何划分？"]],["dec133","国泰海通","产研科技组","券商","行研",["讲讲相关实习经历。","一级与二级投资过程有哪些不同？你更喜欢哪种？","买股票是在看什么？先用一句话总结，再展开。"]],["dec93","阶跃星辰","HR 实习","AI企业","人力资源",["为什么选择招聘？","为什么跨行业发展？","如何理解 HR 工作？","你有哪些 AI 应用经验？"]],["dec30","可可资本","一级投资","PE/VC","一级投资",["如何分析一家公司并搭建估值模型？","投行和一级投资有什么区别？","如何看 AI 基础设施现状？","中美芯片和模型有哪些差距？原因是什么？","AI 未来的增长点在哪里？"]],["dec81","摩根大通 JPM","QTR","外资投行","量化",["两个特征高度相关，如何处理？","数量级差异大时要标准化吗？对 LGBM 和神经网络分别有什么影响？","如何处理缺失值？神经网络能直接处理吗？","请解释 MAD、IC 和 Adam。"]],["dec74","瑞银 UBS","北京投行 GB","外资投行","投行",["为什么做投行？","介绍印象最深的一笔交易。Teaser 有哪些亮点？","IPO 有哪些工作条线？你负责什么？","Tell me about a time you had to multitask.","Why UBS?","Walk me through a DCF for a consumer electronics company.","通常采用多高的 WACC？"]],["dec99","上海ps资产","量化 · 两轮","资管与私募","量化",["一面：100 个洞里有一只老鼠，每晚移动到相邻洞，每天只能查一个洞，怎样保证找到它？（按常见版本补充移动规则）","如何求两个数组的中位数？","二面：如何处理多重共线性？","如何构造虚拟变量？","为什么线性回归要求设计矩阵列满秩？"]],["dec149","网易音乐","产品战略","互联网","战略",["复盘过去研究的思路和结论。","面对新的业务案例，你怎么搭建分析框架？","如何评价 TME、Spotify 等海内外竞品？"]],["dec65","盈峰","AI 投研","资管与私募","投研",["解释模型、智能体和运行框架的关系。","介绍你做过的 AI 产品和代码仓库。","你在过往投研中形成了什么独立观点？","如何搭建一个看板，对指定账号的信息流分类汇总，提炼并跟踪投资想法？"]],["dec21","中信泰富","财富管理部","综合集团","财富管理",["最喜欢的课程是什么？","实习和竞赛时间重合时怎么平衡？","用一两句话概括实习启发。","如何理解财富管理部的定位？你的专业能帮上什么忙？","使用 AI 有哪些心得？"]],["dec67","中咨海外","工程咨询相关","咨询","咨询",["什么是机会成本？","如何用支出法核算 GDP？","最近关注什么政策热点？怎么看？","你如何使用 AI？","对工程咨询有什么了解？"]],["dec24","公司未注明","券商系 PE","PE/VC","一级投资",["行业研究的日常工作有哪些？","说说你的行业研究框架。","过往实习中有哪些能力可以迁移到这份工作？"]]];
+const optics=[["产业链","云厂商的钱花到哪里","CAPEX","云厂商上调资本开支，能否同步上调当季光模块销量？","在图谱中从云厂商分别走到变压器和光模块。谁下单？谁验收？","若增量全投向土地、供电和冷却，哪一个光通信指标先变化？","先统一现金购建、融资租赁与财年口径。将土建、电力、算力、网络分开，核实设备商和集成商的采购边界。先看交换机配置、光口比例、订单，再判断交付。","不能仅凭总额推当季出货。网络预算也包括交换机及布线，不能重复计算模块。","画出两条采购路径，标上预算、订单、发货和收入确认的时间差。"],["产业链","同一集群的三种网络","网络","同一批加速器扩容，Scale-up、Scale-out 和 DCI 的需求能否按相同比例增长？","分别选一个计量单位，给出你最先核实的数据。","如果新增算力全在原园区，DCI 需求一定增加吗？","Scale-up 看计算域、距离和铜光边界。Scale-out 按网卡、交换层级和收敛比算点亮端口。DCI 另看站点对、波长与冗余。","仅有加速器总数无法推出跨园区带宽。若跨站流量未增长，DCI 可以不扩。","把产业链思维导图里的节点按三种网络归类。"],["美国建设","微软 Vision Park 的证据等级","建设","打开 V2「项目主表」第 108 行和「证据台账」第 33 行。你会把这个项目计入哪个季度的光模块交付？","2026 年 12 月 14 日核验的公告，具体承诺到了哪一步？","如果场地平整按时完成，还有哪些条件可能推迟点亮？","公告给出的是预计 2027 年夏季开始粗平整。实际开工日期仍待确认，缺少电力交付、机房交付、网络设备到货与验收时间。","没有依据确定交付季度。跟踪施工许可、接电节点、设备采购和分期上架，分别记录计划与实际。","写一条周报，分开陈述新增证据、未解决问题和下一个核验日期。"],["美国建设","AWS 宾州园区与电力约束","地图","地图周更提到 AWS 宾州三个园区用电协议。如何防止把同一批容量算两遍？","先按园区、分期和电力协议核对，哪些数字能相加？","假设园区总输入功率 120 MW，PUE 为 1.2，首期只启用一半，当前能承载多少 IT 负载？","如果一半指可用输入功率，首期 IT 上限为 120 × 50% ÷ 1.2＝50 MW。协议容量、接电容量、在用负载分开列。","这是演算假设。若原值本来就是 IT MW，不再除 PUE。协议不等于已通电，同一园区的总规划和分期不能叠加。","补充从 IT MW 到机柜数所缺的两个参数，并说明为何不能直接换算模块数。"],["需求测算","800G 升到 1.6T 的收入拐点","框架","你在框架里用了 400 条双端 800G 光链路。1.6T 单价为原来的 1.6 倍，聚合带宽不变，收入怎么走？","如果链路数维持不变呢？","在相同份额下，至少保留多少条 1.6T 链路才能打平？","基期 800 只。带宽不变且链路减半时是 400 只，收入为原来的 80%。链路不变时收入为 160%。打平需要 400 ÷ 1.6＝250 条。","假设两端均用同速率可插拔模块、没有分拆、份额相同。已按光端口计数时不能再乘二。","把 1.6T 供应份额改为原来的八成，重新算打平链路数。"],["工艺设备","光模块设备如何从出货推订单","设备","报告从连接距离讲到装配公差。请挑一个环节解释为什么速率升级可能改变设备需求。","若单通道速率翻倍，自动化测试设备数量也翻倍吗？","假设年交付 90 万只，良率 90%，每台每小时测 50 只，年有效工时 4000 小时，需要几台？","假设每件投入测试一次，投入 100 万只，每台年测 20 万只，需 5 台。若复测增加，要按测试次数修正。","区分耦合精度、节拍、并测数、利用率与存量设备复用。新增订单还要扣可复用台数，避免重复扣减停机时间。","从报告选出一台设备，写出最重要的验收指标和替代风险。"],["工艺设备","硅光与 CPO 的边界","硅光","为什么硅光渗透率上升，不能直接证明 CPO 正在量产？","如何比较晶圆级测试、封装后测试与整机测试？","若良率卡在光纤耦合，前移测试能解决什么，不能解决什么？","硅光是光学集成路线，CPO 是封装位置与方式。硅光也可用于可插拔。前测可以先筛坏芯片，无法保证装配后的插损和可靠性。","分别查量产订单、可测项目覆盖率、封装良率与返修成本。展示样机与规模交付分开。","对照 ECOC 路线图，列一条可能延缓 CPO 的证据。"],["报告答辩","飞速创新 · 企业端需求","飞速","你的首覆把企业端 AI 扩散和 FS.com 长尾客户联系起来。如何证明这部分增长来自 AI？","报告中 2025 年净收入留存率 97.5%，它能证明老客扩张吗？","如果博达并表拉高收入，如何拆出内生增速？","同口径下存量客户收入净收缩约 2.5%，不能用该数单独支持扩张。分新老客户、速率、订单规模、产品组合和并表贡献。","区分高性能网络替换和新增 AI 网络。看客户用途、配套交换机、复购和交叉销售，检查渠道库存。","用底稿搭一张收入变动表，单列并表、汇率和同口径增长。"],["报告答辩","光迅科技 · 预测压力测试","光迅","稿中 2026、2027 年收入预测为 181.75、423.62 亿元，归母净利润为 24.07、67.15 亿元。哪些假设支撑 2027 年估值？","分别计算收入增速和两年的归母净利率。","若 2027 年收入达标但净利率停在 2026 年，利润和原稿 11.8 倍 PE 如何变化？","收入增约 133.1%，归母净利率从 13.24% 升至 15.85%。按原净利率测算约 56.1 亿元。股价与股本不变，PE 约 14.1 倍。","回到发货、产品结构、费用率和备货占款。预测是旧稿假设，估值不代表现价。","指出最脆弱的一条假设，给出能让你下调预测的跟踪指标。"],["报告答辩","太辰光 · 收入与利润错位","太辰光","报告中 26Q3 收入同比增 161.06%，利润增幅却落后。你如何拆解？","哪些是扩产初期成本，哪些可能持续？","2026 至 2027 年预测归母利润从 4.91 增至 14.57 亿元。若收入恰好翻倍，净利率需如何变化？","利润约为原来的 2.97 倍，收入翻倍时净利率要升至原来的约 1.48 倍。区分相对增幅和百分点。","拆分爬坡、加急运费、原料与汇率，检查 MT 插芯自供节省是否被折旧或良率损失抵消。","用出货增长与毛利率回升各做一次单变量压力测试。"],["报告答辩","致尚科技 · MPO 与可拆卸 FAU","致尚","为什么把 MPO 放在近期预测，把 CPO 用可拆卸 FAU 放在中期情景？","从送样到收入确认，你需要哪些客户侧证据？","原稿目标价 247.96 元，2027 年 EPS 2.60 元。直接相除能说明用了哪种估值法吗？","隐含约 95.4 倍，仅是反推。回原文核对估值年份、方法和盈利口径。把验证、定点、量产、交付与确认拆开。","若 FAU 验证延期，重算基准和乐观情景。不能同时把同一份增量放进盈利和额外估值溢价。","写一个没有 FAU 放量的保守情景，说明 MPO 能支撑哪部分盈利。"],["报告答辩","羲禾科技 · 高速产品结构","羲禾","报告列示 2026 年上半年 400G、800G、1.6T 收入分别为 3.74、0.92、1.03 亿元。高速产品占比提高说明了什么？","用上述数据复算 800G 和 1.6T 合计占比。","与原稿 34.2% 略有出入，该如何核对？","1.95 ÷ 5.69 约 34.27%。先看未取整收入和完整分母，再讨论舍入误差。","收入占比不等于出货占比。用产品单价、客户集中度、良率与单位成本解释毛利变化。","说明为什么半年产品占比不能直接外推全年。"]];
+// 按专题和原题序号取讲解，兼容旧版已保存在浏览器里的答题记录。
+const courseLessons = {
+  "c5": [
+    [
+      "风险中性概率与无套利",
+      "同一组未来现金流只能有一个无套利价格。风险中性概率是为了让按无风险利率折现的加权收益与当前价格一致而构造的权重。",
+      "如果无风险利率上升，其他条件不变，上涨权重会怎么变？",
+      "会上升。更高的利率把目标终值推高，要多给高股价一些权重才能达到目标。"
+    ],
+    [
+      "看涨期权为什么能按无风险利率折现",
+      "股票和借款可以复制这份期权在涨、跌两种状态下的全部收益。两者今天价格若不同，就能买便宜的、卖贵的，到期现金流相抵。风险中性权重已把股票风险反映在定价里，所以加权之后按无风险利率折现。",
+      "如果把执行价抬到上涨后股价以上，期权还值多少钱？",
+      "零。两种状态都不会行权，复制这份收益无需投入资金。"
+    ],
+    [
+      "复制组合为什么看两种收益的差",
+      "现金在两种状态下的本息相同，只有股票能制造收益差。要让组合在两种状态下都复制期权，先用持股数匹配这个差，再用现金或借款把两个状态的收益一起平移到正确水平。",
+      "如果两个状态下都能行权，要持有多少股？",
+      "一股。两种状态的期权收益都等于股价减同一执行价，收益差恰好等于股价差。"
+    ],
+    [
+      "远期定价的持有成本",
+      "借款买现货并持有到期，也能在到期日拿到一股股票。卖出远期就预先锁定这股股票的售价。只要售价高于借款本息，涨跌都不影响价差。",
+      "远期过低时，为什么要先确认能否卖空现货？",
+      "反向套利要借股卖出、投资所得资金，到期用远期买回股票归还。无法借股时，这条路径可能走不通。"
+    ],
+    [
+      "远期合约价值与交割价",
+      "远期多头承诺未来付固定金额换股票。今天买一股同时借入交割价的现值，到期就相当于拥有股票并偿还交割价。复制成本就是旧合约今天的价值。",
+      "旧合约的交割价比今天同期限新签的远期价高，多头价值是什么符号？",
+      "负值。旧合同要求多付钱，损失等于多付金额的现值。"
+    ]
+  ],
+  "c10": [
+    [
+      "组合风险为什么要算协方差",
+      "两只股票一起涨跌，风险会叠加。经常反向波动，风险就能抵消。把组合收益的偏差平方，会出现交叉项，它的平均值由协方差决定。相加的是加权方差和交叉项，最后开方才回到波动率的单位。",
+      "持仓和单只股票的波动率不变，相关系数从 0 降至 −0.5 会怎样？",
+      "两只都是多头时，交叉项变负，组合波动率降低。"
+    ],
+    [
+      "CAPM 为什么只给 β 对应的风险补偿",
+      "持有很多股票能分散单家公司的特有冲击，却很难消除整个市场一起下跌的风险。β 衡量股票对市场波动的暴露，投资者要求的额外收益随这种暴露变化。",
+      "若 β 为 0，股票本身还可能波动吗？",
+      "可能。它可以有很大的特有风险。按 CAPM，因市场风险而要求的额外收益为零。"
+    ],
+    [
+      "夏普比率衡量每单位风险的回报",
+      "即使不承担组合风险，也能获得无风险收益。只有超出这一基准的部分才是冒险换来的回报，再除以波动率，才能比较不同风险规模的组合。",
+      "如果按无风险利率融资，把仓位放大一倍，理论夏普比率怎么变？",
+      "忽略摩擦时不变。超额收益和波动率都放大一倍。"
+    ],
+    [
+      "不相关与完全抵消",
+      "不相关只意味着协方差为零，两份资产各自的方差还在。要完全抵消，每次偏离均值的方向都要相反，且加权后的偏离幅度要相等。",
+      "相关系数为 −1，波动率分别是 10% 和 20%，等权可以消除风险吗？",
+      "不能。低波动资产要配 2/3，高波动资产配 1/3，两边加权波动幅度才相等。"
+    ]
+  ],
+  "c9": [
+    [
+      "久期为什么带负号",
+      "债券的已约定现金流不随市场利率一起增加。收益率越高，未来每笔钱折回今天越少，债券价格就越低。修正久期衡量这条价格曲线在当前收益率附近有多陡。",
+      "为什么大幅降息时久期估计可能不准？",
+      "久期用直线近似弯曲的价格曲线。变动越大，凸性带来的偏差通常越明显。"
+    ],
+    [
+      "利差补偿了什么",
+      "同期限国债提供基准回报。企业债还有违约、流动性等额外风险，要求的风险补偿要在基准上增加。1 bp 是 0.01 个百分点。",
+      "国债收益率上升 15 bp，信用利差收窄 10 bp，要求收益率怎么变？",
+      "净上升 5 bp。两项变化方向相反。"
+    ],
+    [
+      "零息债只有一笔到期现金流",
+      "今天用更少的钱按市场收益率复利，也能在到期日得到面值。债券今天的价格要和这笔初始投资匹配。没有中途票息，就不用再加年金项。",
+      "正收益率相同，期限翻倍，零息债的价格会怎样？",
+      "更低。相同面值还要多等待一段时间，今天需要投入的本金更少。"
+    ],
+    [
+      "为什么同评级债券仍有利差",
+      "信用评级只概括了部分违约风险。持有人还承担变现成本、久期风险和发行人提前赎回等风险。多出来的收益可能只是对这些成本的补偿。",
+      "如果利差较高的债券几乎没有买盘，急需变现会怎样？",
+      "可能要显著折价才能成交，卖出损失可能超过持有期多收的利息。"
+    ]
+  ],
+  "c1": [
+    [
+      "用对照组回答因果问题",
+      "愿意尝试新功能的人本来就可能更活跃。随机开放让两组在平均意义上更可比，未开放组帮助估计开放组没有获得该功能时的留存。",
+      "如果只比较主动使用和没有使用的人，会有什么偏差？",
+      "主动使用者的偏好和活跃度可能同时影响留存，两组差异会混入选择效应。"
+    ],
+    [
+      "规模变化为什么不等于净流入",
+      "即使没有人申购，基金持有的股票上涨也会推高资产规模。要推断投资者是否在转向指数产品，先把市场涨跌造成的被动变化分离出来。",
+      "份额不变、净值涨 10%，规模涨 10% 能证明资金流入吗？",
+      "不能。单靠净值上涨就能解释全部规模增量。"
+    ],
+    [
+      "幸存者偏差",
+      "先看到成功，再从中挑案例，会把失败记录从分母中删掉。能说明决策质量的，是同样规则在全部可选样本中相对基准的表现。",
+      "展示 10 个成功案例比展示 1 个更能证明能力吗？",
+      "还要知道共有多少次推荐、如何筛选和同期基准。如果从一万次中挑十次，偏差仍然存在。"
+    ],
+    [
+      "样本边界决定结论能推广到哪里",
+      "一家网点接触的客户可能集中在特定行业或年龄段。局部观察与总体平均值可以同时为真，先对齐样本再判断哪项解释可信。",
+      "怎样检验分歧是否来自地区？",
+      "在公开数据中筛选同地区、同期间、同类客户，再与访谈比较。"
+    ]
+  ],
+  "c20": [
+    [
+      "已实现盈利比例的分母",
+      "要研究投资者遇到盈利时多常选择卖出，就得数清所有可以兑现盈利的机会。没有卖出的账面盈利也属于机会集，亏损交易回答的是另一个问题。",
+      "多一次盈利但未卖出的机会，其他记录不变，PGR 怎样变？",
+      "分子不变、分母增大，原来为正的比例下降。"
+    ],
+    [
+      "行为偏差需要有选择的空间",
+      "同一个卖出动作可能来自心理偏好，也可能来自必须筹现金的约束。只有控制外部约束、比较可卖出的盈利和亏损持仓，才更接近投资者的真实偏好。",
+      "如果盈利股恰好最容易变现，还有什么解释？",
+      "为了尽快完成赎回，基金可能优先出售交易成本最低的资产。"
+    ],
+    [
+      "除息与总回报",
+      "除息将企业的一部分价值转为股东手里的现金。只观察未复权股价会漏掉这笔财富，重复加入已在复权价格中体现的股息又会高估回报。",
+      "买入价 10 元，收到 1 元现金股息后价格为 9.5 元，忽略税费，盈亏多少？",
+      "每股盈利 0.5 元。总财富为 9.5 + 1 = 10.5 元。"
+    ],
+    [
+      "确认偏误与信息选择",
+      "只观察最终转发的材料，无法知道投资者有多少机会看到反面证据。需要比较面对相近质量的信息时，原有立场是否改变了采纳概率。",
+      "如果当时市场上九成材料都是正面的，转发九成正面材料说明什么？",
+      "仅凭比例很难说明有偏好，需要与可获得的信息构成和质量比较。"
+    ]
+  ],
+  "c2": [
+    [
+      "FCFF 算的是谁的钱",
+      "把债权人和股东看成合伙出资的人。项目先产生经营现金，再决定怎么分给双方。利息属于分配，若这里先扣、折现时又计入债务成本，就重复了。折旧已经减少应税利润，却没有当期付款，所以税后加回。购置设备和新增周转资金则真的占用了现金。",
+      "如果利息增加 5 万元，经营条件和税率不变，FCFF 会少 5 万元吗？",
+      "不会。FCFF 从 EBIT 出发，不随利息支出直接变化。股东能分到的现金可能会变。"
+    ],
+    [
+      "净现值为什么要逐期折现",
+      "今天的钱可以先去投资。同样一笔回款，越晚收到，今天需要预留的本金就越少。把每笔钱换成今天的等价值，再扣掉现在的投入，余下的是超过必要回报后创造的价值。",
+      "把第一年的一笔正现金流推迟到第二年，金额不变，正折现率下 NPV 怎么变？",
+      "降低。这笔钱需要多折现一期，其他现金流没有改变。"
+    ],
+    [
+      "增量现金流的两种容易漏掉的成本",
+      "比较做项目和不做项目两种未来。调研费两边都已支付，相减后消失。自有仓库没有付租金，但不用它可以收租，放弃的税后收入会让项目的增量收益减少。",
+      "若仓库根本租不出去，也没有其他用途，还要扣租金吗？",
+      "不用。没有可实现的备选收益，就没有这项机会成本。"
+    ],
+    [
+      "卖设备为什么只对增值部分计税",
+      "计税账面价值是尚未通过折旧扣除的成本。出售时，售价超过这个成本的差额才形成应税收益。收回营运资本则是把原先占用的资金拿回来，不能当成另一笔销售利润。",
+      "若按计税账面价值出售，还要交处置收益税吗？",
+      "没有处置收益，相关所得税为零。设备出售收入和营运资金回收仍是现金流入。"
+    ],
+    [
+      "IRR 的比较基准",
+      "IRR 是使项目现值正好抵消投入的折现率。常规项目越要求高回报，未来流入就越不值钱。若实际要求回报低于这个临界值，投入后才有额外价值。",
+      "IRR 为 8%，资金成本为 10%，正的 IRR 足够接单吗？",
+      "不够。常规项目的回报达不到同风险替代投资的要求，NPV 为负。"
+    ]
+  ],
+  "val": [
+    [
+      "企业价值怎样分给股东",
+      "经营资产价值由债权人和股东共同享有。先把经营估值没包含的多余现金加回来，再偿还债务，剩下的才归普通股股东。股数只负责分配这部分剩余价值。",
+      "若用 1 亿元多余现金偿还 1 亿元债务，忽略其他变化，股权价值如何变化？",
+      "不变。现金和债务同时减少同一金额，净债务不变。"
+    ],
+    [
+      "WACC 为什么用市场权重和税后债务成本",
+      "今天筹集资金要付的是投资者现在要求的回报。市值权重反映各类资本当前的经济占比。利息抵税减少企业实际付出的净成本，股息通常没有这项抵扣。",
+      "若企业完全不能利用利息税盾，其他条件相同，WACC 怎么变？",
+      "有负债且原来能抵税时会升高，债务成本不再乘小于 1 的税后系数。"
+    ],
+    [
+      "永续增长公式的分母来自哪里",
+      "每年现金流按 1+g 放大，同时又多折现一个 1+r。折现后相邻两项之比是 (1+g)/(1+r)。只有 r 大于 g 时，这串现值才收敛，求和后才得到下一期现金流除以 r−g。",
+      "如果给的是本年刚发生的现金流，能直接放在分子吗？",
+      "不能。要先推到下一年末。若给的已是下一年末预测，就不要再增长一次。"
+    ],
+    [
+      "折现率要跟现金流归属匹配",
+      "股权现金流已经扣除了债务相关的净支付，剩余部分承担股东的风险。混入债权人要求的回报，会让所算现金流和承担风险的人对不上。",
+      "如果换成支付利息和本金前的 FCFF，该用什么折现？",
+      "通常在目标杠杆稳定等条件下用 WACC。FCFF 对应全体资本提供者。"
+    ]
+  ],
+  "c11": [
+    [
+      "现值是今天需要存入的本金",
+      "把未来金额当作已知终点。今天的本金每过一年就乘一次 1+r，反过来找起点就要逐年除回来。",
+      "正利率下，收款日越远，今天的现值越高还是越低？",
+      "越低。相同终值有更长时间积累利息，今天需要的本金就更少。"
+    ],
+    [
+      "复利把前期利息也变成了本金",
+      "第二年的计息基础包括第一年赚到的利息。每期都对最新余额计息，所以增长倍数相乘。",
+      "100 元按 10% 存两年，为什么比 120 元还多 1 元？",
+      "第一年产生的 10 元利息也参加第二年计息，又赚 1 元。"
+    ],
+    [
+      "年金是一串不同日期的现金流",
+      "每年末收到的金额相同，但距离今天的时间不同。第一笔折现一年，最后一笔折现到最后一年。年金系数只是这串折现因子的和。",
+      "每笔由年末改成当年年初，总现值怎样变化？",
+      "每笔都少折现一期，总现值乘以 1+r。"
+    ],
+    [
+      "永续年金可以用利息来理解",
+      "想象存一笔本金，每年只取利息，本金永远留着。若利息刚好等于每年的付款，这笔本金就能复制整串现金流。",
+      "付款不变，正折现率翻倍，价值怎样变化？",
+      "减半。用一半本金就能产生同样的利息。"
+    ]
+  ],
+  "c15": [
+    [
+      "披露与回避解决两个问题",
+      "披露让别人知道你有利益关联，回避则切断你影响决策的渠道。即使自认客观，制度要求的程序仍要执行，否则其他参与者难以验证评审独立性。",
+      "不投票但私下给评委下指示，消除了冲突吗？",
+      "没有。影响决策的路径依然存在。"
+    ],
+    [
+      "未公开信息的公平使用",
+      "信息具有经济价值，把它提前交给特定客户可能破坏交易公平，也可能违反保密义务。收到信息时先识别哪些人有权接触，才能判断后续动作。",
+      "如果客户口头承诺不交易，就能转发吗？",
+      "承诺无法替代信息披露程序或保密要求。"
+    ],
+    [
+      "研究独立性",
+      "承销团队的收入可能受交易成败影响，读者需要的却是完整的风险判断。只删除不利情景会改变读者看到的收益分布。",
+      "若对方提供了新的可核查数据，是否还应坚持原预测？",
+      "应根据新证据复核模型并留痕。独立判断允许有证据支持的修正。"
+    ],
+    [
+      "业绩展示中的筛选偏差",
+      "先按结果挑出赢家，展示出来的回报就会系统性高于普通客户事前能选到的结果。客户需要知道没有入选的产品表现如何。",
+      "若是从 200 只里挑前三，哪项背景最有帮助？",
+      "展示全部同类产品的中位数、分布、筛选条件及风险，才能判断前三名有多特殊。"
+    ]
+  ],
+  "c13": [
+    [
+      "为什么有资产也可能付不出钱",
+      "赎回要求在某一刻付出现金。资产即使最终价值足够，只要到账在截止日之后，就不能覆盖今天的支付。看缺口时只算届时可动用的净额。",
+      "如果明天有一笔大额回款，今天的缺口会自动消失吗？",
+      "不会，除非能把这笔回款提前或取得今天就能到账的过桥资金。"
+    ],
+    [
+      "期限错配由谁承担",
+      "长期资产不容易立刻卖出。投资者随时退出需要有人提前垫钱、接手份额或承担折价。赎回条款最终必须对应具体的现金来源。",
+      "如果所有人同时要求退出，依靠新投资者接盘还可靠吗？",
+      "不可靠。流入也可能在压力下停止，要核实备用资金和损失分配机制。"
+    ],
+    [
+      "可用流动性的三个条件",
+      "今天能付款，同时要求这笔钱有支配权、金额确定、能按时到账。待批授信和挂牌报价都缺少确定性，账面价值无法保证今天的支付能力。",
+      "冻结在保证金账户的现金能全额计入吗？",
+      "不能。受限期间无法用于兑付，需先确认释放条件和到账时间。"
+    ]
+  ],
+  "c21": [
+    [
+      "销量和单价为什么要相乘",
+      "收入等于每件收多少钱乘卖了多少件。降价会作用在全部新销量上，包括新增的那部分。如果直接把两个增速相加，就漏掉新增数量也享受降价这一层影响。",
+      "销量涨 20%，价格跌 20%，收入回到原点吗？",
+      "没有。以 100 件、每件 1 元为例，后来卖 120 件、每件 0.8 元，收入只有 96 元。"
+    ],
+    [
+      "单位毛利怎样变成总毛利",
+      "每卖出一吨，只留下售价超过单位成本的部分作为毛利。用这个差额乘实际售出的吨数，才能衡量总毛利。单位相乘时，两个“万”合为一亿。",
+      "单价和单位成本同时增加 1 万元，销量不变，总毛利会变吗？",
+      "不变，吨毛利相同。毛利率却会因为收入分母增加而下降。"
+    ],
+    [
+      "为什么毛利对降价更敏感",
+      "售价里有一大块要补偿成本。若成本短期不随价格下降，少收的每一元都要从原本更薄的毛利中扣掉。总毛利还取决于销量能否弥补这部分损失。",
+      "售价 100 元、成本 80 元，降价 10%，吨毛利下降多少？",
+      "吨毛利从 20 元变为 10 元，降幅为 50%。要保住总毛利，销量要翻倍。"
+    ],
+    [
+      "为什么降价后要用倒数算保本销量",
+      "单件能收回的钱变少了。维持同样收入，要用原收入除以更低的新单价。涨幅用原销量作基数，所以补回的增长率会比降价幅度更大。",
+      "单价减半，收入不变，销量要增长多少？",
+      "需要卖两倍的数量，增长 100%。"
+    ],
+    [
+      "订单、收入与利润如何衔接",
+      "订单可能延迟交付，交付也未必满足收入确认条件。即使收入兑现，扩产初期的单位成本、折旧和费用仍会改变利润率。",
+      "销量涨了而利润没涨，应优先拆什么？",
+      "先看售价减单位成本得到的吨毛利，再看期间费用与一次性项目。"
+    ]
+  ],
+  "c14": [
+    [
+      "库存核算先画清边界",
+      "同一批货只能在同一时点被分到一个去向。只有分项互斥、没有遗漏时，剩余量才能解释为指定位置的库存。",
+      "如果出口数据已包含部分在途货物，还能分别全额扣掉吗？",
+      "不能，交集会被重复扣减，要先把类别拆开。"
+    ],
+    [
+      "从单车电量到装机量",
+      "总电量等于每辆车电量之和。若平均值已经按车辆数加权，乘总辆数就能还原总量。万台和 GWh 分别带有不同的数量级。",
+      "1 万辆车各装 100 kWh，总计几 GWh？",
+      "100 万 kWh，也就是 1 GWh。"
+    ],
+    [
+      "出货和装车发生在不同环节",
+      "电池离开发货企业后还可能在运输、出口或等待装车。发货统计和装车统计的地域、用途和时间可能都不同。直接相减会把这些差额混到库存里。",
+      "上月发货、本月装车，这个月装车量能大于出货量吗？",
+      "能。渠道可以消化以前月份已经发出的库存。"
+    ]
+  ],
+  "c3": [
+    [
+      "基准利率和风险溢价可以反向变化",
+      "企业要支付基础资金价格，还要为自身信用风险支付补偿。经济转弱时，央行可能降息，出借人却会要求更高的违约补偿。企业最终支付多少取决于两项之和。",
+      "如果基准下降 20 bp，利差上升 20 bp，会怎样？",
+      "两项恰好抵消，总融资利率不变。"
+    ],
+    [
+      "基点如何换算成利息金额",
+      "利率变动作用于尚未偿还的本金和实际生效的时间。百万分之一与万分之一会产生很大的金额差别，记住 1 bp 是本金的万分之一。",
+      "同样的降息若年中才生效，年内节省的利息怎样变化？",
+      "本金不变、按半年近似时，节省金额约为立即生效一整年的一半。"
+    ],
+    [
+      "货币政策怎样传到实体投资",
+      "基准利率先影响贷款条件，贷款条件再影响项目的资本成本。企业还会比较未来订单与已有产能。若已有产能闲置，新产线回报可能仍不足以覆盖成本。",
+      "利率下调却没有拿到新增授信，哪一环受阻？",
+      "融资的数量约束未解除，有利的报价仍不足以支持项目开工。"
+    ]
+  ],
+  "c4": [
+    [
+      "记录决策当时可以看见的证据",
+      "市场结果包含运气。只有先固定预测、时间和回避规则，才有办法区分重复使用的判断能力与事后合乎情理的解释。",
+      "为什么还要看被错过的大涨机会？",
+      "只统计避开的亏损会忽略放弃的收益，无法评价回避规则的净效果。"
+    ],
+    [
+      "评价流程必须保留失败样本",
+      "筛选赚钱项目后，观测到的就是条件于成功的回报。它会漏掉同一规则选出来的失败项目，也看不出主动放弃项目的代价。",
+      "只补回已经退出的失败项目够吗？",
+      "未必。未退出项目往往也有风险，还需要统一估值时点，处理未观测结果。"
+    ],
+    [
+      "风险控制要留下事前证据",
+      "风险管理约束的是当时能做的决策。一次违规押注也可能赚钱，所以好结果本身无法证明当时遵守了规则。",
+      "有风险制度文本但没有执行记录，证据还差在哪里？",
+      "缺少将制度与具体决策连接起来的证据，例如仓位检查、超限处置和审批记录。"
+    ]
+  ],
+  "c16": [
+    [
+      "人均指标为什么要除以人口增长倍数",
+      "总量增加可能仅仅因为人数增加。将新总量除以新人口，再与旧人均值比较，就得到总量增长倍数与人口增长倍数之比。",
+      "实际总量和人口都增长 5%，人均增长多少？",
+      "零。分子和分母按相同倍数扩张。"
+    ],
+    [
+      "名义增长怎样剔除价格变化",
+      "名义金额同时包含价格和产出数量。价格指数反映同等产出因价格变化造成的金额变化，因此要除以价格增长倍数，才能留下实际产出的变化。",
+      "名义产出涨 10%，价格也涨 10%，实际产出增加了吗？",
+      "没有。全部金额增长都能由价格解释。"
+    ],
+    [
+      "目标完成率依赖基期和口径",
+      "不同地区可以从不同起点设定目标，产业迁移也能让本地排放下降。单一达标比例无法说明相同投入下谁改善更多。",
+      "排放强度下降时总排放能同时上升吗？",
+      "能。如果产出增长足够快，总排放仍可上升。"
+    ]
+  ],
+  "c19": [
+    [
+      "净申购和投资损益分别来自谁",
+      "申购是客户放进来的钱，投资收益才来自资产价值变化。先从规模变化中剔除外部现金流，才能把损益归到投资。",
+      "若大额申购在年底才发生，能用期末规模直接算全年收益率吗？",
+      "不能。这笔钱几乎没有参与全年的投资。需要考虑现金流时点。"
+    ],
+    [
+      "投后贡献需要一个可比的参照",
+      "基金可能挑中了本来就增长很快的企业。若只看被投企业的营收变化，就把选股能力、行业趋势和投后服务的效果混在一起。",
+      "如何检验新增客户确实来自基金引荐？",
+      "串起引荐、接洽、签约与回款记录，并核实企业此前是否已有独立接触。"
+    ],
+    [
+      "基金价值中的已兑现和未兑现部分",
+      "尚未卖出的资产依赖估值判断，已分配资金则确实回到投资者手中。成立年份影响退出机会，所以相同账面倍数可能对应完全不同的兑现风险。",
+      "两只基金 TVPI 相同，DPI 较高说明什么？",
+      "相对实缴资本，已经实际分配给投资者的金额更多。仍需比较分配发生的时间。"
+    ]
+  ],
+  "c6": [
+    [
+      "收益率需要同一只股票的前值",
+      "收益率在比较同一份资产前后两个时点的价值。表格的上一行未必是这只股票的上一期。groupby 划定比较范围，pct_change 再计算相对变化。",
+      "A 的最后一笔是 50 元，下一行是 B 的第一笔 100 元。直接算会出现怎样的假信号？",
+      "会得到 100% 的虚假涨幅。B 缺少自己的前值，这一行应该为空。"
+    ],
+    [
+      "连接方式和唯一性约束解决什么问题",
+      "连接方式决定保留哪些键，唯一性约束决定同一个键允许匹配多少行。若每个键代表一只股票的一天，一侧重复就可能让某只股票在后续统计里权重过高。",
+      "只有右表要求每个键唯一，左表允许多条交易，该用什么校验？",
+      "many_to_one。左边多条交易可对应右边唯一一条证券记录。"
+    ],
+    [
+      "多对多连接为什么会放大行数",
+      "数据库对每条左表记录都查找所有匹配的右表记录，不会自动按出现顺序一一配对。同一键下，任意一条左记录都能与任意一条右记录组成结果。",
+      "左表有 2 行、右表有 3 行同键记录。内连接后，把左表金额求和会怎样？",
+      "每笔左表金额被复制 3 遍，总额变为原来的 3 倍。"
+    ],
+    [
+      "处理缺失值也可能提前看到未来",
+      "回测必须还原当时能看到的信息。按日期升序，bfill 会向后寻找下一条有效记录，再把它放回过去的空位。这样历史决策就可能用上尚未出现的报价。",
+      "前向填充 ffill 一定能拿来当成交价吗？",
+      "不能。它避免引用未来报价，但若股票停牌，历史价格也未必能成交。"
+    ],
+    [
+      "合并前先定义一行代表什么",
+      "同一天内多笔真实成交在交易表完全合理，在日线表却可能是重复键。先确认两张表的记录粒度，才能判断是一对多的合理匹配还是意外膨胀。",
+      "把所有重复日期直接删除有什么风险？",
+      "可能删掉同一天的其他股票或真实交易。应按业务主键和粒度判断。"
+    ]
+  ],
+  "did": [
+    [
+      "双重差分为什么要减两次",
+      "同一组前后相减，去掉组内不随时间变化的差异。但经济周期等共同冲击仍在里面。若没有政策时两组趋势平行，对照组的变化可以估计处理组原本也会经历的变化。再减一次才得到政策带来的增量。",
+      "两组起点相差很大，但政策前后都涨了 5 个百分点，DID 是多少？",
+      "零。两组变化相同，固定的起点差异会在第一次相减时消失。"
+    ],
+    [
+      "平行趋势约束的是什么",
+      "政策发生后，我们看不到处理组在没有政策时会怎样变化。平行趋势允许我们借用对照组的变化补出这条看不见的路径。初始水平可以不同。",
+      "如果政策前两组水平相同，但一组一直增长更快，这够吗？",
+      "不够。假设需要的是未处理时的变化趋势可比，仅有一期水平相同无法保证。"
+    ],
+    [
+      "为什么不显著不能证明趋势相同",
+      "样本少或噪声大时，估计的区间可能很宽。即使存在足以影响结论的趋势差异，检验也未必能把它与零区分开。",
+      "一个置信区间从 −10 到 10，另一个从 −0.1 到 0.1，都含零。哪个更能排除大偏差？",
+      "后者。精度更高，在同一单位下能排除更多有实质影响的偏差。"
+    ],
+    [
+      "入选规则可能改变反事实趋势",
+      "如果成交活跃度正在上升的股票更容易被选中，那么即使政策没有效果，入选组此后也可能增长更快。直接比较会把先前的趋势延续算进政策效果。",
+      "为什么只匹配政策前一天的成交量仍然有风险？",
+      "相同水平可以来自不同轨迹。还需比较政策前多期的趋势和筛选机制。"
+    ]
+  ],
+  "ts": [
+    [
+      "波动率为什么先平方再开方",
+      "同样幅度的一涨一跌会让累计对数收益接近零，但期间仍然很波动。平方让正负变化都贡献波动，并给大幅波动更大权重。平方和是实现方差，开方才回到收益率的单位。",
+      "两段对数收益分别为 +3% 和 −3%，实现波动率是零吗？",
+      "两段的累计对数收益为零，波动率却是 √(3² + 3²) 个百分点，约 4.24%。"
+    ],
+    [
+      "GARCH 如何记住近期的市场冲击",
+      "收益残差衡量当期意外，残差平方刻画冲击大小，所以大跌也会推高风险。上一期方差则保留持续的风险水平。两者加上常数给出下一期条件方差。",
+      "把残差从 −4 改成 +4，标准 GARCH(1,1) 的下一期方差会变化吗？",
+      "不会。两者的平方都是 16。这种设定无法单独刻画同幅涨跌的非对称效应。"
+    ],
+    [
+      "预测比较需要同一条时间线",
+      "预测难度随市场阶段和期限而变化。若两个模型看到了不同的信息，或各自挑了有利年份，损失差就混入了样本差异，不能单独归因于模型。",
+      "一个预测日方差，一个预测日波动率，可以直接比较平方误差吗？",
+      "不行。要先统一目标与单位，例如都转换成日方差，再用同一实现方差和损失函数。"
+    ],
+    [
+      "平稳性为什么关系到预测",
+      "平稳模型借助过去估计未来，隐含均值、方差等特征有稳定的含义。若序列带随机趋势，过去水平可能长期漂移，样本相关性也可能来自共同趋势。",
+      "为什么取对数差分可能有用？",
+      "它把价格水平变成相对变化，有机会消除随机趋势。变换后仍要检验。"
+    ]
+  ],
+  "c8": [
+    [
+      "保证金折算率为什么会低于 100%",
+      "证券在真正卖出前可能下跌，集中出售还会付出流动性成本。只按市值的一部分认可担保能力，可以预留处置缓冲。",
+      "折算率调低，账户中这只证券的市场价值会立刻减少吗？",
+      "不会。改变的是可用于抵充保证金的金额，市值仍由市场价格决定。"
+    ],
+    [
+      "维持担保比例看的是偿债覆盖",
+      "负债决定要还多少钱，可计入的担保资产代表用来覆盖债务的资源。两者相除得到每一元债务有多少元资产支持。开仓时折算率回答的是另一个问题。",
+      "资产不动，负债增加 10%，担保比例怎样变？",
+      "变成原来的 1/1.10。分母变大，每元负债对应的保障变少。"
+    ],
+    [
+      "变现风险为何不能只看波动率",
+      "历史报价相对稳定，可能只是因为很少成交。真正需要卖出大量担保证券时，买盘深度、停牌和集中度都会影响能收回的金额。",
+      "同样波动率，哪只更难作为短期担保品，一天成交一亿元的还是一百万元的？",
+      "其他条件相同，日成交一百万元的更难快速卖出同等规模的头寸。"
+    ]
+  ],
+  "c18": [
+    [
+      "分组决定哪两个价格可以相除",
+      "研究日内收益时，每一对价格都应来自同一证券、同一交易日。跨日的前一笔往往是昨天收盘价，用它会把隔夜信息带进日内波动。",
+      "如果目标变成全天收益，隔夜跳空应如何处理？",
+      "可单独计算隔夜收益，再按复利规则合并，使用对数收益时可直接相加。"
+    ],
+    [
+      "收益率数的是区间",
+      "价格是时间点，收益率对应两个价格之间的一段变化。每个独立分组都要先拿一个价格当起点，所以每组都会少一个有效收益。",
+      "三天各有两笔价格，按日计算后一共有几段？",
+      "每个交易日一段，合计三段。跨日两段被排除。"
+    ],
+    [
+      "同一时间戳可能有多笔成交",
+      "时间字段精度有限，多个不同事件可能落在同一个时间桶。贸然去重会减少真实成交量，完全保留又可能重复计数。要先找到能识别事件的键。",
+      "两笔时间相同但成交序号不同，应该直接删一笔吗？",
+      "不应。先确认交易所和序号规则，若为两笔真实成交，两笔都参与成交量统计。"
+    ]
+  ],
+  "c7": [
+    [
+      "标准化也有训练过程",
+      "均值和标准差描述的是样本分布。先用未来数据求这两个数，即使不看未来标签，过去的特征也已经带有未来信息。历史模拟必须按当时可得的样本估计它们。",
+      "到下一个滚动窗口，能重新拟合标准化器吗？",
+      "可以。只要使用当时已经可见的训练数据，并用相同参数处理对应验证集。"
+    ],
+    [
+      "反复看测试集会怎样",
+      "你每看一次测试分数再改模型，测试集就间接参与了一次训练决策。许多候选里胜出的模型，也可能恰好迎合那段时间的随机噪声。",
+      "测试集已经被用来挑模型，怎样重新估计泛化能力？",
+      "留出一个从未参与选参的更晚时间段，冻结规则后再评估。"
+    ],
+    [
+      "特征应按什么时候能知道来对齐",
+      "财报描述过去的经营状况，却常在季度结束数周后才发布。把数据回填到季度末，相当于让策略提前读到未来公告。还需要核对当时能否成交。",
+      "周五盘后发布的财报，能指导周五收盘时的交易吗？",
+      "不能。应在公告公开之后下一个允许交易的时点使用，并排除之后才出现的修订。"
+    ],
+    [
+      "预测标签也有可用日期",
+      "特征日虽然在训练期内，未来收益却要等整个预测窗口结束才能知道。若窗口穿过验证起点，相当于用验证期价格构造训练标签。",
+      "只把验证集特征藏起来，就能避免这种泄漏吗？",
+      "不能。还要逐条检查训练标签的结束日，在拟合时尚未完整实现的标签应排除。"
+    ],
+    [
+      "文本词典为什么也会泄漏",
+      "未来新出现的词会改变词典，未来文档还会改变旧词的稀有程度。用全时期计算 IDF，就让早期新闻的权重依赖当时未发表的内容。",
+      "验证集出现新词，应该为它重建训练词典吗？",
+      "本次验证应保持训练出的词典固定。可以在下一轮重训时按新的时间边界更新。"
+    ]
+  ],
+  "ml": [
+    [
+      "精确率从模型发出的信号出发",
+      "先把所有预测上涨的股票放在一起。投资者按这些信号下单，其中真正上涨的占比就回答了信号有多可靠。漏掉的上涨股没有发出信号，所以不进入这个分母。",
+      "只增加误报，正确预测和漏报都不变，哪个指标下降？",
+      "精确率下降。预测上涨的总数变多，正确预测的数量没有增加。召回率不变。"
+    ],
+    [
+      "召回率从真正发生的机会出发",
+      "先把所有实际上涨的股票放在一起，再看模型抓到了几只。每一次漏报都代表一个错过的机会，误报对应的股票没有上涨，不属于这个机会集合。",
+      "只增加漏报，正确预测和误报不变，哪个指标下降？",
+      "召回率下降。真实上涨的总数增加，模型命中的数量不变。精确率不变。"
+    ],
+    [
+      "F1 为什么用调和平均",
+      "只报一个很有把握的信号可能精确率高、召回率低。把所有股票都报成上涨则相反。调和平均更受短板约束，把两个分数代入化简后，误报和漏报都会压低 F1。",
+      "精确率 100%、召回率 20%，F1 会达到 60% 吗？",
+      "不会。F1 为 2 × 1 × 0.2 ÷ (1 + 0.2)，约 33.33%，比算术平均值更接近短板。"
+    ],
+    [
+      "类别不均衡时准确率会掩盖什么",
+      "准确率按所有样本统计，多数类几乎能决定结果。若任务是找出稀有事件，必须单独检查真实正类中抓到了多少，以及发出的警报有多少是真的。",
+      "1000 个样本里只有 1 个正类，全猜负类的准确率和召回率各是多少？",
+      "准确率 99.9%，正类召回率为 0。高准确率完全来自负类。"
+    ]
+  ],
+  "c12": [
+    [
+      "撤销授权要验证实际效果",
+      "授权开关是用户看到的状态，真正决定数据能否被取走的是后端权限和调用结果。要从撤回后的访问记录验证相关数据是否停止提供。",
+      "只有界面截图，能证明所有合作方都停止读取吗？",
+      "不能。需要对应授权范围内的权限状态、调用记录和处置证据。"
+    ],
+    [
+      "数据最小化为什么能减少风险",
+      "如果业务只用到一个判断结果，保留完整流水会额外暴露消费地点、习惯和交易对象。减少传递和留存的字段，能缩小误用和泄露的影响。",
+      "只需要确认是否年满 18 岁，必须拿到完整出生日期吗？",
+      "若可信服务能直接给出是否满足条件的结果，通常不必传递完整日期。"
+    ],
+    [
+      "授权与具体用途相关",
+      "同一份数据在不同用途下会影响不同决策，用户同意分析账单，不一定预期自己会收到个性化营销。用途变化会改变其权益与风险。",
+      "只扩大用途，不增加字段，还要评估吗？",
+      "需要。处理目的本身发生了变化，应核对适用依据、告知和授权范围。"
+    ]
+  ],
+  "c17": [
+    [
+      "效率和业务规模共同决定总工时",
+      "每笔业务耗时减少会压低总工时，业务量增长却增加了要处理的笔数。新增业务也使用新效率，所以必须比较两个乘积，不能只看单笔节省比例。",
+      "单笔耗时减少一半，业务量翻倍，总工时怎样变化？",
+      "正好不变。每笔工时倍数 0.5 乘以业务量倍数 2 等于 1。"
+    ],
+    [
+      "任务自动化与岗位变化",
+      "一个岗位通常包含多种任务。摘要更快会释放工时，也可能扩大覆盖范围并创造核验需求。岗位数量还取决于新增任务和总体需求。",
+      "节省 30 小时后又新增 20 小时核查，能说节省 30 小时净工时吗？",
+      "不能，只净节省 10 小时，还要看这些工时能否重新配置。"
+    ],
+    [
+      "效率需要在同等质量下比较",
+      "审核越草率，处理速度可能越快。若错误增加，后续返工和风险损失可能抵消局部提速。比较时要固定质量底线并纳入完整流程。",
+      "系统初审速度翻倍，复核积压更严重，总效率一定提高吗？",
+      "未必。要看合格案件的端到端完成量和总工时，瓶颈可能转移到复核。"
+    ]
+  ]
+};
+const opticalLessons = {
+  "CAPEX": [
+    "从预算到出货要经过哪些环节",
+    "总资本开支能买土地、电力、算力，也能买网络。只有实际进入网络的部分，结合端口配置、采购与验收时间，才能转化为某一季的模块需求。",
+    "首期预算全部用于扩建变电站，当季模块收入能直接上调吗？",
+    "不能。电力扩容解除的是未来容量约束，还缺实际网络配置、采购和交付证据。"
+  ],
+  "网络": [
+    "网络边界决定需求的计量单位",
+    "计算域内、集群内和园区间的流量走不同的网络。加速器台数只是起点，通信距离、拓扑、光电方案和跨站流量才决定哪些链路要装光模块。",
+    "算力翻倍但跨站流量不变，哪层最不能直接按两倍推算？",
+    "跨园区互联 DCI，其扩容主要取决于实际跨站带宽需求和冗余。"
+  ],
+  "建设": [
+    "规划公告和收入确认之间的时滞",
+    "土地平整、接电、机房交付、设备安装与验收是不同节点。上游节点只说明部分条件具备，下游交付仍受其他环节制约。",
+    "把计划开工日直接当设备交付日，会造成什么偏差？",
+    "可能把未来需求错误地记到很早的季度，且忽略项目延期的概率。"
+  ],
+  "地图": [
+    "园区功率为什么要除以 PUE",
+    "PUE 是设施总能耗与 IT 设备能耗之比。同一时段的全部输入还要供给冷却等系统。先看实际启用的供给，再按 PUE 分离 IT 部分。",
+    "若公告已经给的是 IT 负载，还要除一次 PUE 吗？",
+    "不用。那会重复扣减非 IT 能耗。"
+  ],
+  "框架": [
+    "带宽升级如何影响模块收入",
+    "总带宽等于链路条数乘以单条速率。在总带宽固定、两端各一只的条件下，速率翻倍会让所需模块数量减半。单价涨幅必须先填补数量缺口，才能带动收入增长。",
+    "总带宽和份额都不变，速率翻倍，单价要变成原来的几倍才能保住收入？",
+    "两倍。销量倍数 0.5 乘以单价倍数 2 刚好为 1。"
+  ],
+  "设备": [
+    "良率与测试产能约束",
+    "客户要的是良品，设备处理的是所有投入测试的产品。良率低时，为交出同样多的良品就要测试更多件。设备按整台投入，最后一部分需求也要有设备承接。",
+    "已有设备能复用时，算出的总需求就是新订单吗？",
+    "还要扣除可复用的有效产能，并检查瓶颈工序和复测次数。"
+  ],
+  "硅光": [
+    "器件技术和系统封装是两个维度",
+    "硅光描述光学功能怎样集成，CPO 描述光引擎与交换芯片怎样放置。采用同一器件技术可以做成不同产品，器件渗透率不能直接证明特定封装方案在量产。",
+    "看到硅光芯片大量出货，哪项信息能帮助判断 CPO 进度？",
+    "核对最终封装去向、系统级良率、量产订单和客户验收。"
+  ],
+  "飞速": [
+    "收入增长来自哪些客户",
+    "存量客户的净留存只跟踪同一批客户。并购、新客户、替换采购都可能拉高整体收入。判断 AI 贡献还要识别实际用途和新增配置。",
+    "如果同一批客户的净留存是 97.5%，能说明存量收入扩张吗？",
+    "不能。同口径存量客户收入合计下降了约 2.5%，总收入可能靠新客等来源增长。"
+  ],
+  "光迅": [
+    "利润率为什么能改变看似便宜的估值",
+    "净利润等于收入乘净利率。预测同时押注收入放量与利润率提升，两者会共同放大利润。市值固定时，预测利润越高，算出的市盈率就越低。",
+    "若利润预测降低 20%，市值不变，市盈率只上升 20% 吗？",
+    "会上升 25%。新分母是原来的 0.8 倍，倍数变成 1 ÷ 0.8。"
+  ],
+  "太辰光": [
+    "增长质量取决于新增收入的利润贡献",
+    "扩产能够放大销售，也可能引入额外折旧、低良率与加急交付成本。先看新增销售带来多少新增利润，再判断成本能否随产线成熟消退。",
+    "若收入翻倍、净利润变为三倍，净利率变成原来的几倍？",
+    "1.5 倍。净利润增长倍数除以收入增长倍数就是净利率变化倍数。"
+  ],
+  "致尚": [
+    "技术验证为什么不能直接写成盈利",
+    "送样只说明产品进入验证，定点、放量和完成履约都有不确定性。预测需要把转化概率、确认时间和对应的成本放到同一情景中。",
+    "若基准盈利已经完整包含新产品放量，还能以同一理由再给溢价吗？",
+    "要警惕对同一增长重复计价，额外溢价应有独立可检验的依据。"
+  ],
+  "羲禾": [
+    "产品结构中的单价效应",
+    "收入权重同时取决于单价和数量。高价新品卖得很少，也可能贡献很大比例的收入。要判断渗透率或盈利变化，还要看件数和单位成本。",
+    "高速产品售价是普通产品的两倍，销量相同，高速产品收入占两者合计多少？",
+    "约 66.67%。高速产品收入是两份，普通产品一份，销量占比仍是 50%。"
+  ]
+};
+const choiceMistakes = {
+  "c5:3": [
+    "卖空现货和卖出远期都需要在未来交出股票，两个头寸会把风险叠加。",
+    "买入现货又买入远期，两边都怕股价下跌，没能锁定卖价。",
+    "这套交易适用于远期过低。现在远期偏贵，买入它反而要多付钱。"
+  ],
+  "c10:3": [
+    "零相关只会让交叉项消失，两只股票自己的方差还在。",
+    "正相关会使两项风险互相加强。",
+    "完全正相关时两只股票同向波动，等权也无法分散这部分风险。"
+  ],
+  "c1:0": [
+    "注册人数反映获客，没回答原来的客户是否留下。",
+    "只访问留下的人，漏掉了流失客户。",
+    "全行存款还受利率和客户资金量影响，不能识别功能对留存的影响。"
+  ],
+  "c20:1": [
+    "只观察到了卖出的结果，没有排除必须满足赎回的压力。",
+    "主动止盈也可能是在执行预先设定的风险规则。",
+    "后来的价格没有告诉我们当时卖出是否出于心理偏好。"
+  ],
+  "c2:4": [
+    "本金有正回报还不够，还要补偿承担的风险和资金的机会成本。",
+    "若资本成本高于 IRR，把未来的钱折回今天就不够收回投入。",
+    "会计利润忽略了部分现金流时点、资本投入和资金成本。"
+  ],
+  "val:3": [
+    "税前债务成本是债权人要求的回报，不能反映股东承担的剩余风险。",
+    "税后债务成本体现利息抵税，不能拿来衡量股权风险。",
+    "WACC 混合了债权和股权成本，更适合折现全体资本提供者的现金流。"
+  ],
+  "c15:0": [
+    "告知了关联关系，仍然保留了影响结果的投票权。",
+    "事后披露无法撤销已经发生的利益冲突。",
+    "请人代投依旧把你的意愿带进评审。"
+  ],
+  "c13:2": [
+    "月底才能收到的资金无法用于今天结算。",
+    "授信还未获批，金额和到账时间均无法确定。",
+    "报价还没有变成成交，更没有完成资金交收。"
+  ],
+  "c14:2": [
+    "出货还可能去了海外或正在运输，不能全部归为库存。",
+    "缺少出口去向记录，其他环节也会产生差额。",
+    "尚未实际装车的电池不能计入已装车量。"
+  ],
+  "c4:2": [
+    "年底净值是事后结果，也可能来自意外的市场上涨。",
+    "事后回忆可能受已知结果影响，不能代替当时的文件。",
+    "收益排名没有说明团队在做决定时遵守了哪些限制。"
+  ],
+  "c6:0": [
+    "没有按股票分组，换股票时会拿上一只股票的价格当分母。",
+    "按日期分组会在同一天比较不同股票，收益率需要同一股票跨时间比较。",
+    "diff() 算的是价格差。例如从 50 到 55，它给出 5 元，收益率是 10%。"
+  ],
+  "c6:1": [
+    "inner 决定哪些键留下，双方的重复记录仍然会交叉匹配。",
+    "many_to_many 允许两边都重复，达不到检查唯一性的目的。",
+    "排序只改变记录的顺序，不会发现重复键。"
+  ],
+  "c6:3": [
+    "ffill 按升序使用过去的值，不会拿下一天的价格填回今天。",
+    "shift(1) 把上一行的值移到当前行，没有从未来取值。",
+    "diff() 默认计算与前一行的差，并不会向前填空。"
+  ],
+  "did:1": [
+    "两组起点可以不同，关键是没有政策时的变化能否互相参照。",
+    "政策生效后，本来就可能让两组出现差距。",
+    "组内样本量相等不能保证演变趋势相似。"
+  ],
+  "ts:2": [
+    "全样本估计把未来波动也用来预测过去，会让评估过于乐观。",
+    "不同年份的市场环境会影响预测难度。",
+    "方差与波动率的量纲不同，日频和年化的时间尺度也没有对齐。"
+  ],
+  "c18:0": [
+    "只分交易日会把不同证券串在一起。",
+    "只分证券会跨过收盘和次日开盘，混入隔夜跳空。",
+    "同一分钟序号可能对应不同日期和不同证券。"
+  ],
+  "c7:0": [
+    "先全样本标准化再切分，未来的均值和波动已经写进了历史特征。",
+    "测试集在真实预测时尚未出现，不能为训练期提供参数。",
+    "未来收益正是要预测的结果，提前放进特征构成标签泄漏。"
+  ],
+  "c7:1": [
+    "树深没有必须取 1 的约束。问题在于用什么数据来决定树深。",
+    "按时间切分是为了模拟实际使用，并不保证误差向某个方向偏。",
+    "样本个数与测试数据是否参与调参没有必然联系。"
+  ],
+  "c7:2": [
+    "会计期间刚开始时，未来一季的结果还没有发生。",
+    "季末知道的是报告覆盖到哪一天，报告本身通常还没披露。",
+    "用最新修订值回填过去，会把当时还未发布的修订提前交给模型。"
+  ],
+  "ml:3": [
+    "全部猜负类，一个实际正类也没有找出来，召回率不可能是 100%。",
+    "召回率的分母仅包含真正的正类，不能把大量正确的负类也算进去。",
+    "虽然错过所有正类，仍然猜对了占比 99% 的负类。"
+  ],
+  "c12:0": [
+    "按钮消失只能说明页面变了，后台权限可能还在。",
+    "退出登录只影响当前会话，合作方已有的授权可能仍然生效。",
+    "品牌名称和能否实际读取流水没有直接关系。"
+  ]
+};
+function interviewLesson(text) {
+  const tests=[
+    [/独立科研|独立观点|预期差/,"观点如何被证据检验","公开信息人人都能看到。研究的价值在于解释不同的假设怎样导向不同结论，并能说清哪些数据可以区分它们。","如果结论恰好与市场共识一致，研究还有价值吗？","可以。排除替代解释、缩小估计区间或提前识别结论会失效的条件，都有价值。"],
+    [/部门的工作|工程咨询|HR 工作|想做金融/,"岗位价值要从使用者的决策理解","把自己产出的材料交给谁、对方如何据此做决定想清楚，才知道岗位最需要哪些能力。职位名称往往无法反映这些取舍。","同一份分析给一线团队和管理层，呈现重点一样吗？","一线更需要可执行的步骤与限制，管理层更关心资源取舍、收益风险和关键决策。"],
+    [/记忆分别|权限沙箱|系统提示词|阿里云/,"系统设计中的职责边界","先分清任务需要哪些信息、哪些操作可以自动完成，以及失败后由谁发现和纠正。能力与责任放在同一张流程图上，才能判断复杂性是否值得。","一个功能在演示时能用，怎样判断它能否稳定服务？","用实际工作中常见的输入和边界条件检验正确率、可用性与失败后的恢复能力。"],
+    [/一只债从/,"债券发行中的信息与定价","发行人了解自身现金流，投资者需要评估本息能否按时收回。申报和披露用于核实偿付来源，询价与簿记再把风险判断转化为发行利率。","完成申报意味着投资者一定按预期利率认购吗？","不一定。市场利率、投资者风险偏好和同期供给仍会影响需求。"],
+    [/投前估值/,"增资与老股转让的区别","增资的钱流入公司，原股东被稀释。转让老股的钱流向出让人，只改变股东构成。把两笔钱都加进公司估值，会把老股交易重复计算。","公司投前估值 50 亿元，增资 50 亿元后，原来持有一半旧股的人若未跟投还持有多少？","在同价增资、无其他调整时，原股整体减为投后的一半，因此此人的持股比例变为 25%。"],
+    [/支出法/,"为什么支出法要扣除进口","消费、投资和政府购买中可能含有境外生产的商品。GDP 只计算境内创造的增加值，必须扣掉已被这些支出计入的进口部分。","家庭花 100 元直接购买进口商品，忽略境内费用，国内 GDP 增多少？","消费增加 100 元，进口也增加 100 元，二者相抵。"],
+    [/折旧|depreciation/i,"折旧如何同时影响利润和现金","折旧把以前付过的设备成本分摊到今天，当期增加折旧不会再付一次现金。但在能当期抵税的前提下，少交的税会留在企业里，所以利润下降时经营现金流反而可能增加。","如果企业当期无法享受抵税，折旧本身会带来现金流入吗？","不会。少付税款才是现金改善的原因。"],
+    [/WACC|DCF|估值模型|定价|市盈率|估值|expensive/i,"价值来自未来能分配的现金","市场价格包含一组关于增长、盈利和风险的预期。同样的当期利润，需要大量再投资的企业可供分配的现金可能更少。估值要把经营假设连到现金流，再把未来现金换算为今天的价值。","如果增长来自不断追加资本，增长越快就一定越值钱吗？","不一定。增量投资回报要高于相应资本成本，扩张才创造价值。"],
+    [/三张|勾稽|revenue, costs/i,"把经营活动放到三张表里","利润表按权责发生制确认经营成果，现金流量表按收付记录资金变化，资产负债表留下两者的时间差。找一笔具体交易就能检查三张表能否连起来。","本期赊销且没有收款，哪项资产能解释收入和现金流的差异？","应收账款增加，销售收入可以先于现金流入确认。"],
+    [/存货|ROE/,"会计指标背后的分子与分母","账面金额取决于确认和计量方法。较小的账面净资产能抬高 ROE，较大的存货减值也会同时改变利润和资产。先追到报表项目，才能判断指标变化有没有经营意义。","利润没有增长，ROE 仍能上升吗？","可以。若平均股东权益减少，正利润除以更小的分母就会上升。"],
+    [/回归|共线性|特征高度相关|列满秩|虚拟变量/,"区分单个变量的作用与联合预测","当两列特征总是同步变化，数据就缺少让其中一个单独变化的对照。模型或许还能预测两者合计的影响，却很难稳定识别各自的系数。","把同一列数据原样复制进回归会怎样？","设计矩阵不再列满秩，两列系数之和可能确定，单个系数却不唯一。"],
+    [/市场规模|估算|奶茶店|收入拆解|婚庆/,"用不同路径检验同一个数量","估算可以从潜在客户推购买量，也可以从门店与产能推交付上限。两条路径互相独立时，差距能揭示渗透率、客单价或供给限制里不合理的假设。","需求估计明显超过门店最大产能，该先检查什么？","核对时间、区域和渠道覆盖，再查单店容量、周转和线上供给，不能把潜在需求直接当成交额。"],
+    [/黄金|白银|宏观|债券市场|二级市场|政策|避险|美股|支出法/,"区分市场预期和实际冲击","市场参与者会提前为预期定价，资产在消息公布后的变化往往取决于意外部分，以及增长、通胀或利率哪条路径受到影响。先说清讨论的时间和参照情景。","为什么同样一次降息可能对应不同的股价反应？","若降息低于预期或传递了盈利恶化的信息，折现率下降的正面影响可能被抵消。"],
+    [/IPO|投行|债券|Teaser|交易。|投决|客户和标的|上市标准|募集说明书/,"交易流程怎样控制信息差","发行人、投资方和中介看到的信息不同。尽调核查事实，定价把风险纳入条款，披露让投资人能自行判断。说明环节要解决什么风险，比只列流程更能说明你的理解。","若客户声称订单增长，什么能验证订单质量？","从合同抽样追到交付、验收和回款，再核对取消条款、关联关系及异常集中度。"],
+    [/为什么想|自我介绍|介绍自己|职业|为什么做|为什么选择|Why |yourself|倾向|喜欢|出勤|offer|转销售|转产品|跨行业|为什么对|求职|为什么.*做/i,"把岗位要求变成可验证的匹配证据","面试官想判断你是否理解长期要做的具体工作。对岗位的兴趣很难验证，过去在相似任务中的选择、投入和结果更能说明持续动机。","把公司名换成另一家，你的答案是否还完全成立？","如果完全成立，补一项该团队特有的工作内容，并用真实经历解释为什么你愿意做。"],
+    [/实习|简历|经历|困难|冲突|multitask|university|不足|负责|面试官|沟通|心得/i,"如何让别人判断你的个人贡献","团队结果可能同时受到许多人的影响。讲清约束、你面临的选择和自己做过的动作，面试官才能区分个人能力、团队资源和偶然结果。","如果去掉你的那一步，会有什么可观察的差异？","用时间、成本、覆盖率或一个被纠正的关键判断回答，同时说明哪些结果来自同事。"],
+    [/股票|行业|投资|研报|公司报告|科技巨头|研究|首覆|覆盖|investment|equity|基金|财富管理|投资回报|风险|竞品/i,"研究判断如何接受检验","一个行业有增长空间，不代表某家公司能把需求转成盈利，也不代表当前价格低估了盈利。先找出影响结论的关键变量，再指出什么证据会让你改判。","如果行业销量兑现了，哪种情况仍会让原判断落空？","公司可能丢失份额，价格竞争也可能挤压毛利，或者市场价格早已反映了增长。"],
+    [/产品|用户|增长|客户|渠道|运营|团购|消费贷|业务/,"指标要跟着真实目标走","单一指标容易受到补贴、流量结构和时间窗口影响。把用户从接触到重复使用的步骤拆开，同时观察收益和成本，才能判断改善是否可持续。","活动期间新增用户翻倍，就说明产品改进有效吗？","还需对照新增来源、活动后的留存和单客成本，排除集中促销带来的短期波动。"],
+    [/AI|模型|训练|框架|LoRA|智能体|代码|标准化|缺失|特征|架构|MAD|性能|数据集|微调|云计算|RISC/,"怎样验证技术选择的价值","技术选择需要针对具体瓶颈。若同时改了数据、方法和算力，结果再好也很难判断贡献来自哪里。固定评估样本并单独改变一个因素，才能让比较有解释力。","新方案离线指标更高，为什么仍可能不适合上线？","实际数据分布、延迟、资源成本或错误代价可能改变最优选择，需要按使用场景验证。"],
+    [/老鼠|中位数/,"为什么算法需要证明边界","一个例子算对只证明这条路径可行。为了覆盖所有输入或移动方式，要找出每一步都成立的限制，再说明候选范围如何缩小，直到无法遗漏正确答案。","只给出一次成功演示，缺了哪一步？","缺少最不利情况下也成立的论证。用边界输入或对手的所有合法选择检验。"],
+    [/机会成本/,"机会成本的含义","同一笔时间或资金只能投向一个选择。用掉它就放弃了其他方案里最好的可实现收益，即使没有现金付款，也会有经济成本。","为什么不能把所有放弃的方案收益相加？","因为这些方案彼此互斥，原本也无法同时获得。"]
+  ];
+  return tests.find(([pattern])=>pattern.test(text))?.slice(1) ??
+    ["先说明判断的依据","同一句结论在不同的对象、时间或约束下可能完全不同。把假设、证据和推断分开，面试官才能判断哪一环可以核实，哪一环仍有不确定性。","若只能核实一个事实，你会选什么？","优先查能让结论反转的那项假设，说明信息来源以及结果改变后会如何调整判断。"];
+}
+function binomialLesson(q,input) {
+  // Read the original numbers too, so an already graded question can be reopened.
+  const [s,up,down,rate]=q.facts ?? (q.text.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+  if(![s,up,down,rate].every(Number.isFinite)||up<=down)return null;
+  const growth=1+rate/100,target=s*growth,span=up-down;
+  const weight=(target-down)/span;
+  const fmt=x=>String(+x.toFixed(4));
+  const pct=x=>fmt(x*100)+"%";
+  const mid=(up+down)/2;
+  const test=Number.isFinite(input)&&input>=0&&input<=100 ? input:50;
+  const v=down+span*test/100;
+  let mismatch="";
+  if(!q.ok && Number.isFinite(input)){
+    if(input<0||input>100)mismatch="概率必须在 0% 到 100% 之间。先看目标股价在两种结果之间的位置。";
+    else if(Math.abs(input-weight)<0.0001)mismatch=`你填的 ${input} 接近概率的小数形式。输入框的单位是 %，要把小数乘以 100。`;
+    else mismatch=`${test===50?"涨和跌只有两种结果，不代表两边各占一半。":""}按你填的 ${fmt(test)}% 加权，期末是 ${fmt(v)} 元，折回今天约 ${+(v/growth).toFixed(2)} 元，${v>target?"高于":"低于"}现价 ${s} 元。上涨权重需要${v>target?"调低":"调高"}。`;
+  }
+  const why=`这道题要找的是给两种结果定价的权重。现实中股票有多大可能上涨，仅凭这两个价格推不出来。\n为什么要对准 ${fmt(target)} 元？一套合理的定价规则，拿来给股票本身定价时，必须能算回已经知道的 ${s} 元现价。否则，同一份收益就有了两个价格。\n风险中性定价把风险的影响放进权重，再按无风险利率折现。既然 ${s} 元存一期能变成 ${s} × ${fmt(growth)} = ${fmt(target)} 元，加权后的期末股价就必须是 ${fmt(target)} 元。`;
+  const example=`把 ${down} 元和 ${up} 元看作一条线段的两端。上涨权重 q 就是从 ${down} 元走向 ${up} 元的比例。全长 ${span} 元，要到 ${fmt(target)} 元只需走 ${fmt(target-down)} 元。\n${down} + ${span}q = ${fmt(target)}，所以 q = ${fmt(target-down)} ÷ ${span} ${Math.abs(weight*100-Math.round(weight*100))<1e-8?"=":"≈"} ${pct(weight)}。`;
+  const question=mid===target?"如果无风险利率提高 1 个百分点，股价的两个可能结果不变，上涨权重会怎样变？":`假如涨、跌价格不变，无风险利率变成 ${fmt((mid/s-1)*100)}%，上涨权重是多少？`;
+  const answer=mid===target?`目标从 ${fmt(target)} 元升到 ${fmt(target+1)} 元，要把更多权重移到 ${up} 元这一端。上涨权重会超过 50%。`:`恰好是 50%。这时 ${s} 元的无风险终值为 ${fmt(mid)} 元，刚好是 ${down} 元与 ${up} 元的中点。只有目标落在中点，两种结果才各占一半。`;
+  const more=`想象用股票和无风险借贷组合出两种凭证。一张只在上涨时支付 1 元，另一张只在下跌时支付 1 元。两张一起持有，无论涨跌都拿 1 元，所以两张今天的价格之和等于 1 ÷ ${fmt(growth)} 元。\n用 ${up} 张上涨凭证加 ${down} 张下跌凭证，正好复制一股股票。把上涨凭证在总价里的占比记为 q，另一张就是 1 − q。于是股票今天的价格必为 [${up}q + ${down}(1 − q)] ÷ ${fmt(growth)}。如果复制同一份收益却价格不同，买便宜的、卖贵的，到期现金流相抵，今天就能锁定差价。无套利要求两者同价。期权同样能由这两种凭证复制，所以也用同一套权重。`;
+  return {why,example,question,answer,more,mismatch,price:{s,up,down,rate,target,growth,weight,test}};
+}
+function numberMistake(id,q,x){
+  if(!Number.isFinite(x))return "";
+  const near=v=>Number.isFinite(v)&&Math.abs(x-v)<0.00500001;
+  const result=q.value;
+  if(q.unit==="%"&&near(result/100)&&!near(result))return "这个数接近答案的小数形式。这里的输入框已经带 %，例如 0.2 应填 20。";
+  if(near(-result)&&!near(result))return "你算出的大小吻合，方向相反。检查看的是现金流入还是流出，或变化量是用新值减旧值还是反过来。";
+  if(!q.facts)return "";
+  const [a,b,c,d]=q.facts;
+  switch(id){
+    case "c5:1":
+      if(near(result*(1+d/100)))return "这个数是到期的风险中性期望收益，今天的价格还要折现一年。";
+      if(near((100+a-c)/2/(1+d/100)))return "这个数符合涨跌各半的假设。先用股票现价反推定价权重，再将同一组权重用于期权。";
+      break;
+    case "c5:2":if(near(1))return "一股会承担股票的全部跌幅，而看涨期权的到期收益最低为零。检查两种状态下的收益差。";break;
+    case "c10:0":if(near((a*d+b*(100-d))/100))return "这个数是两只股票波动率的加权平均，它相当于把两者当作完全同向变动。";break;
+    case "c10:1":if(near(c*b))return "你填的数对应风险溢价部分。投资者还要求获得无风险基准回报。";break;
+    case "c10:2":if(near(a/b))return "这个结果对应总收益除以波动率。无风险收益无需承担这份波动，应先扣除。";break;
+    case "c9:1":if(near((a-b)/100))return "正利差代表投资者承担额外风险要求补偿，投标收益率应高于国债。";break;
+    case "c9:2":case "c11:0":if(x>=(id==="c9:2"?100:b))return "正利率下，未来同一笔钱的现值应更小。你可以用这个方向先检查乘除。";break;
+    case "c20:0":if(near(100*a/b))return "分母只放了未实现盈利。已卖出的盈利仓位在卖出时同样是一次盈利机会。";break;
+    case "c2:0":
+      if(near(result-c)||near(result-c*0.75))return "这个结果与再次扣除利息相符。利息是债权人收到的部分，计算全部出资人共同可得的现金流时要保留。";
+      if(near(result-b))return "这个结果少了折旧的加回。EBIT 已经扣除折旧，当期却没有因计提折旧再付款。";break;
+    case "c2:1":if(near(c+d-a))return "这是两年未折现的净流入，默认了今天和两年后的钱等值。";break;
+    case "c2:2":if(near(b))return "仓库虽为自有，但选择项目就拿不到租金。实际放弃的是税后租金。";break;
+    case "c2:3":if(near(a+c))return "这个数是税前回收金额。设备售价高于计税账面价值的部分还要纳税。";break;
+    case "val:0":if(near(a/d))return "这是每股对应的企业价值。先扣掉债权人的份额，再加回没有进入经营估值的现金。";break;
+    case "val:1":if(near(((100-a)*b+a*c)/100))return "这里加权的是税前债务成本，忽略了符合题设的利息抵税。";break;
+    case "val:2":if(near(result*(1+b/100)))return "这个数多增长了一期，分子已经是下一年末的现金流。";break;
+    case "c11:1":if(near(b*(1+a*c/100)))return "这是单利计算。复利中，上一期产生的利息下一期也有收益。";break;
+    case "c11:2":if(near(a*b))return "这是所有付款的简单合计。每笔年末付款都比今天的同额付款价值低。";break;
+    case "c13:0":if(near(b+c))return "这个数是能动用的资金。缺口问的是付完这些钱之后还差多少。";break;
+    case "c21:0":case "c17:0":if(near(id==="c21:0"?a-b:b-a))return "两个百分数直接相减，遗漏了两个变化同时发生的部分。新增数量也要按新的单位水平计算。";break;
+    case "c21:1":if(near(a*b))return "这是销售收入。计算毛利还要扣掉这些产品对应的成本。";break;
+    case "c21:3":if(near(a))return "这个比例只能补回一部分。增加的每一件都按更低的价格卖出，所以需要增加得更多。";break;
+    case "c14:1":if(near(a*b))return "这一步的单位是万 kWh。100 万 kWh 才是 1 GWh。";break;
+    case "c3:0":if(near(a+b))return "两项变化方向相反。基准下降抵消了一部分利差扩大的影响。";break;
+    case "c16:0":case "c16:1":if(near(a-b))return "直接相减只是近似。要从一个增长倍数里剔除另一个倍数的影响，需要相除。";break;
+    case "c19:0":if(near(b+c))return "这是基金规模的总增加额，里面还包含客户新投入的钱。";break;
+    case "c6:2":if(near(a+b))return "两张表直接拼接才按行数相加。这里每一条左表记录都会匹配右表的每一条同键记录。";break;
+    case "did:0":
+      if(near(b))return "这是处理组自身的变化。即使没有政策，它也可能跟着对照组一起变化。";
+      if(near(a+b-c-d))return "这是政策后两组的差距，其中可能含有政策前已经存在的差距。";break;
+    case "ts:0":if(near(a-b+c))return "这是累计对数收益。反向波动会在求和时抵消，风险却没有消失。";break;
+    case "ts:1":if(near(Math.sqrt(result)))return "你填的是条件标准差，题目要的是方差，最后不用开方。";break;
+    case "c8:1":if(near(100*b/c))return "别漏掉现金。按这道题给的简化口径，现金也能用于偿债。";break;
+    case "c18:1":if(near(a*b)||near(a*b-1))return "每个交易日的第一笔价格都缺少当天前值，所以必须每天各减一条。";break;
+    case "ml:0":case "ml:1":case "ml:2":
+      if(near(100*a/(a+b)))return "你算的是精确率，分母是模型报出的所有正例。";
+      if(near(100*a/(a+c)))return "你算的是召回率，分母是所有实际正例。";break;
+    case "optic-框架:0":if(near(100*(b-1)))return "这个增幅只考虑了单价。当总带宽固定、速率翻倍时，所需链路条数会减半。";break;
+    case "optic-地图:0":if(near(a*c/100))return "这是启用的设施总功率，其中还包括冷却等非 IT 负载。";break;
+    case "optic-设备:0":if(x===result-1)return "最后一部分产能也必须由整台设备承接。把这个台数乘单台年产能，核对能否交足良品。";break;
+  }
+  return "";
+}
+function renderLesson(topic,q){
+  const el=id=>document.getElementById(id);
+  const incorrect=q.step==="done"&&!q.ok;
+  const key=topic.id+":"+q.i;
+  const [name,why,question,answer]=topic.group===6?interviewLesson(q.text):
+    topic.group===7?opticalLessons[topic.id.slice(6)]:courseLessons[topic.id][q.i];
+  const x=q.type==="calc"&&q.draft.trim()&&!q.gaveUp?numericAnswer(q):NaN;
+  const tree=key==="c5:0"?binomialLesson(q,x):null;
+  let mistake="";
+  if(incorrect&&!q.gaveUp){
+    if(q.type==="choice"){
+      const index=topic.items[q.i].others.indexOf(q.draft);
+      mistake=choiceMistakes[key]?.[index]??"";
+    }else if(q.type==="calc")mistake=tree?.mismatch??numberMistake(key,q,x);
+  }
+  el("diagnosis").textContent=mistake;
+  el("brief").textContent=incorrect?"":q.info;
+  el("queueNote").textContent=incorrect?"已加入本专题复练":q.type==="oral"&&q.ok?"已标记为掌握":"";
+  el("lesson").hidden=false;
+  el("lesson").open=incorrect;
+  el("concept").textContent=(incorrect?"知识点 · ":"为什么这样做 · ")+name;
+  el("why").textContent=tree?.why??why;
+  el("example").hidden=!incorrect;
+  el("exampleTitle").textContent=q.type==="oral"?"对照你的回答":q.type==="choice"?"用这个原理判断":"回到这道题";
+  el("solution").textContent=tree?.example??q.info;
+  el("follow").textContent=tree?.question??question;
+  el("reason").textContent=tree?.answer??answer;
+  el("reveal").open=false;
+  el("proof").open=false;
+  el("proof").hidden=!tree;
+  el("proofText").textContent=tree?.more??"";
+  el("experiment").hidden=!tree;
+  if(tree){
+    const {s,up,down,weight,growth,test}=tree.price;
+    const slider=el("weight");
+    const fmt=n=>n.toFixed(2);
+    el("low").textContent=`0% · 只给 ${down} 元权重`;
+    el("high").textContent=`100% · 只给 ${up} 元权重`;
+    function showPrice(){
+      const p=Number(slider.value)/100;
+      const future=down+(up-down)*p;
+      const today=future/growth;
+      const diff=today-s;
+      const close=Math.abs(diff)<0.005;
+      el("percent").textContent=Number(fmt(p*100))+"%";
+      el("priced").textContent=`期末加权 ${fmt(future)} 元，折回今天 ${fmt(today)} 元。`+
+        (close?"与现价一致。":`比现价${diff>0?"高":"低"} ${fmt(Math.abs(diff))} 元。`);
+      el("priced").className=close?"close":"";
+    }
+    slider.value=test;
+    slider.oninput=showPrice;
+    el("match").onclick=()=>{slider.value=100*weight;showPrice()};
+    showPrice();
+  }
+}
+function numericAnswer(q){
+  let x=q.draft.normalize("NFKC").trim().replace("−","-");
+  if(q.unit&&x.endsWith(q.unit))x=x.slice(0,-q.unit.length).trim();
+  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)?Number(x):NaN;
+}
+function core(){
+  const courses=["金融工程与量化投资","财务建模与公司估值","锂电产业链深度研究","Python 金融数据分析","机器学习与股票预测","求职与模拟面试","通信组光通信研究"];
+  const topics=new Map();
+  const integer=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+  const pick=(...a)=>a[integer(0,a.length-1)];
+  function mix(a){
+    const b=a.slice();
+    for(let i=b.length-1;i>0;i--){
+      const j=integer(0,i);
+      [b[i],b[j]]=[b[j],b[i]];
+    }
+    return b;
+  }
+  const bank={
+    add(group,id,title,...items){
+      if(topics.has(id)) throw new Error("专题重复 "+id);
+      const entry={group,id,title,items};
+      topics.set(id,entry);
+      return entry;
+    },
+    pick,integer,
+    calc:(facts,text,value,unit,info,digits=2)=>({type:"calc",text,value,unit,info,digits,facts}),
+    choice:(text,value,info,...others)=>Object.assign(()=>({type:"choice",text,value,info,options:mix([value,...others])}),{others}),
+    oral:(text,info,label="简答自评")=>()=>({type:"oral",text,info,label})
+  };
+  general(bank);
+  industry(bank);
+  dataScience(bank);
+  professional(bank,interviews,optics);
+  const groupTopics=g=>Array.from(topics.values()).filter(t=>t.group===g);
+  const storageKey="gpt-tutor.separate-practice.v1";
+  const $=id=>document.getElementById(id);
+  const two=n=>String(n).padStart(2,"0");
+  const title=g=>two(g)+"　"+courses[g-1];
+  let state={active:{},records:{},last:1};
+  try {
+    const data=JSON.parse(localStorage.getItem(storageKey));
+    if(data?.records && data.active && courses[data.last-1])state=data;
+  } catch {}
+  function save(){
+    try {
+      localStorage.setItem(storageKey,JSON.stringify(state));
+      $("status").textContent="✓ 已保存到本机浏览器";
+      $("status").className="";
+    } catch {
+      $("status").textContent="当前浏览器无法保存，关闭后进度会丢失";
+      $("status").className="fail";
+    }
+  }
+  let topic,s;
+  const buttons=[];
+  function openTopic(t){
+    topic=t;
+    state.last=t.group;
+    state.active[t.group]=t.id;
+    s=state.records[t.id]??={done:0,good:0,queue:[],bag:[],q:null};
+    $("title").textContent=courses[t.group-1];
+    $("mobile").value=t.group;
+    $("topic").replaceChildren();
+    const groups=new Map();
+    for(const row of groupTopics(t.group)){
+      let parent=$("topic");
+      if(row.category){
+        if(!groups.has(row.category)){
+          const g=document.createElement("optgroup");
+          g.label=row.category;
+          parent.append(g);
+          groups.set(row.category,g);
+        }
+        parent=groups.get(row.category);
+      }
+      parent.append(new Option(row.title,row.id));
+    }
+    $("topic").value=t.id;
+    if(!s.q)next();else render();
+  }
+  function openGroup(g){
+    const last=topics.get(state.active[g]);
+    openTopic(last?.group===g?last:groupTopics(g)[0]);
+  }
+  function route(){
+    let id;
+    try{id=decodeURIComponent(location.hash.slice(1))}catch{}
+    if(topics.has(id))openTopic(topics.get(id));
+    else openGroup(/^[1-7]$/.test(id)?Number(id):state.last);
+  }
+  function navigate(t){
+    try{history.replaceState(null,"","#"+encodeURIComponent(t.id))}catch{}
+    openTopic(t);
+  }
+  function changeGroup(g){
+    const t=topics.get(state.active[g]);
+    navigate(t?.group===g?t:groupTopics(g)[0]);
+  }
+  function next(manual=false,skip=false){
+    const prev=s.q;
+    const wrong=s.queue.find(item=>(manual||item.due<=s.done)&&item.i!==prev?.i);
+    let i;
+    if(wrong&&!skip){
+      i=wrong.i;
+      s.bag=s.bag.filter(n=>n!==i);
+    } else {
+      const allowed=k=>k!==prev?.i&&!s.queue.some(item=>item.i===k && item.due>s.done);
+      if(!s.bag.some(allowed)){
+        const rest=topic.items.map((_,n)=>n).filter(n=>!s.bag.includes(n));
+        if(!prev&&topic.group>=6)s.bag=rest;
+        else if(!prev)s.bag=[0,...mix(rest.slice(1))];
+        else s.bag.push(...mix(rest));
+      }
+      let index=s.bag.findIndex(allowed);
+      if(index<0)index=s.bag.findIndex(n=>n!==prev?.i);
+      if(index<0)index=0;
+      i=s.bag.splice(index,1)[0];
+    }
+    let q=topic.items[i]();
+    for(let retry=0;retry<10 && q.type==="calc" && q.text===s.lastText?.[i];retry++)q=topic.items[i]();
+    (s.lastText??={})[i]=q.text;
+    s.q={...q,i,repeat:s.queue.some(x=>x.i===i),step:"input",draft:""};
+    render();
+  }
+  function grade(ok){
+    if(s.q.step==="done")return;
+    const q=s.q;
+    q.step="done";
+    q.ok=ok;
+    s.done++;
+    if(ok)s.good++;
+    s.queue=s.queue.filter(item=>item.i!==q.i);
+    if(!ok)s.queue.push({i:q.i,due:s.done+2});
+    render();
+  }
+  function stats(){
+    buttons.forEach(({btn,count},idx)=>{
+      const g=idx+1;
+      const total=groupTopics(g).reduce((sum,t)=>sum+(state.records[t.id]?.done||0),0);
+      btn.setAttribute("aria-current",String(topic.group===g));
+      count.textContent=total||"";
+      $("mobile").options[idx].textContent=title(g)+(total?" · "+total+" 题":"");
+    });
+    $("stats").textContent=`本专题已做 ${s.done} 题　通过 ${s.good} 题`;
+    const canReview=s.queue.some(item=>item.i!==s.q.i)&&s.q.step!=="check";
+    $("review").disabled=!canReview;
+    $("review").textContent="待复练 "+s.queue.length+" 项"+(canReview?" · 现在练 →":"");
+  }
+  function render(){
+    const q=s.q,done=q.step==="done",waiting=q.step==="input",oral=q.type==="oral",mc=q.type==="choice";
+    $("badge").textContent=(q.repeat?"复练 · ":"")+(q.label||(mc?"单选题":"计算题"));
+    $("badge").className=q.repeat?"review":"";
+    $("counter").textContent="本专题 · 第 "+(s.done+(done?0:1))+" 题";
+    $("question").textContent=q.text;
+    $("help").hidden=!waiting;
+    $("help").textContent=oral?"可以直接口述，也可以写下思路。答完展开要点，自评后继续。":mc?"点击选项直接判题，或按 A、B、C、D。":(q.digits?"保留两位小数，整值可直接填写。":"填写整数。")+(q.unit==="%"?"例如 8% 填 8。":"");
+    $("answers").replaceChildren();
+    $("error").textContent="";
+    if(mc){
+      q.options.forEach((option,index)=>{
+        const btn=document.createElement("button"),letter=document.createElement("span");
+        letter.textContent="ABCD"[index];
+        btn.type="button";
+        btn.className="choice";
+        btn.disabled=done;
+        if(done&&option===q.value)btn.classList.add("correct");
+        if(done&&option===q.draft&&!q.ok)btn.classList.add("wrong");
+        btn.append(letter,document.createTextNode(option));
+        btn.onclick=()=>{q.draft=option;grade(option===q.value)};
+        $("answers").append(btn);
+      });
+    } else {
+      const field=document.createElement(oral?"textarea":"input");
+      field.id="draft";
+      field.setAttribute("aria-label",oral?"回答要点":"填写数值 "+q.unit);
+      field.placeholder=oral?"记录你的回答（可选）":"填写数值";
+      field.autocomplete="off";
+      field.value=q.draft;
+      field.readOnly=!waiting;
+      field.oninput=()=>{q.draft=field.value;$("error").textContent="";save()};
+      if(oral){
+        field.rows=3;
+        field.hidden=!waiting&&!q.draft;
+        $("answers").append(field);
+      }else{
+        const wrapper=document.createElement("div");
+        wrapper.className="number";
+        if(!waiting&&!q.draft)field.placeholder="未作答";
+        wrapper.append(field,document.createTextNode(q.unit));
+        $("answers").append(wrapper);
+      }
+    }
+    $("skip").hidden=!waiting;
+    $("unsure").hidden=done||(waiting&&oral);
+    $("unsure").textContent=oral?"还要练":"不会，记入复练";
+    $("submit").hidden=waiting&&mc;
+    $("submit").textContent=done?"下一题 →":oral?(waiting?"核对要点":"已掌握"):"提交答案";
+    $("feedback").hidden=waiting;
+    $("lesson").hidden=waiting;
+    $("feedback").className=done&&!q.ok?"wrong":"";
+    if(!waiting){
+      const tag=oral?"核对要点":(q.ok?"答对了":"正确答案")+(mc?" · "+q.value:" · "+displayNumber(q)+" "+q.unit);
+      $("verdict").textContent=tag;
+      renderLesson(topic,q);
+    }
+    stats();save();
+  }
+  function displayNumber(q){
+    const scale=10**q.digits;
+    const rounded=Math.round((Math.abs(q.value)+1e-10)*scale)/scale*Math.sign(q.value);
+    return rounded.toFixed(q.digits);
+  }
+  function submitAnswer(ev){
+    ev.preventDefault();
+    const q=s.q;
+    if(q.step==="done")return advance();
+    if(q.type==="oral"){
+      if(q.step==="check")grade(true);
+      else {q.step="check";render()}
+    } else if(q.type==="calc"){
+      const x=numericAnswer(q);
+      if(!Number.isFinite(x)){
+        $("error").textContent="请填写有效数字，可以带负号。";
+        $("draft").focus();return;
+      }
+      grade(x===Number(displayNumber(q))||Math.abs(x-q.value)<(q.digits?0.005:1e-9));
+    }
+    afterRender();
+  }
+  function afterRender(){
+    const el=$("feedback"),area=el.getBoundingClientRect();
+    if(area.top<0||$("actions").getBoundingClientRect().bottom>window.innerHeight)
+      el.scrollIntoView({block:"start"});
+  }
+  function advance(manual=false,skip=false){
+    next(manual,skip);
+    if($("badge").getBoundingClientRect().top<10)$("badge").scrollIntoView({block:"start"});
+    if(s.q.type==="calc" && window.innerWidth>890)$("draft").focus({preventScroll:true});
+  }
+  courses.forEach((name,index)=>{
+    const g=index+1,btn=document.createElement("button"),label=document.createElement("span"),count=document.createElement("small");
+    label.textContent=two(g);
+    btn.append(label,document.createTextNode(name),count);
+    btn.onclick=()=>changeGroup(g);
+    $("courses").append(btn);
+    $("mobile").append(new Option(title(g),String(g)));
+    buttons.push({btn,count});
+  });
+  $("mobile").onchange=e=>changeGroup(Number(e.target.value));
+  $("topic").onchange=e=>navigate(topics.get(e.target.value));
+  $("form").onsubmit=submitAnswer;
+  $("skip").onclick=()=>advance(false,true);
+  $("unsure").onclick=()=>{s.q.gaveUp=true;grade(false);afterRender()};
+  $("review").onclick=()=>advance(true);
+  $("answers").addEventListener("click",()=>{if(s.q.step==="done")afterRender()});
+  document.addEventListener("keydown",e=>{
+    if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.target.matches("textarea,input,select,a,summary"))return;
+    if(s.q.type==="choice"&&s.q.step==="input"&&/^[abcd]$/i.test(e.key)){
+      e.preventDefault();$("answers").children["ABCD".indexOf(e.key.toUpperCase())].click();
+    }else if(e.key==="Enter"&&s.q.step==="done"&&!e.target.matches("button")){
+      e.preventDefault();advance();
+    }
+  });
+  window.addEventListener("hashchange",route);
+  route();
+}
+core();
+</script>
+</body>
+</html>
